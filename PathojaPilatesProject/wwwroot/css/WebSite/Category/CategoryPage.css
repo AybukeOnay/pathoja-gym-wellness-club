@@ -837,42 +837,6 @@ Kartın üstünde brand/white renkli bir layer, scaleX(1) → scaleX(0) ile “a
     outline: 0;
 }
 
-/*.pkg-subproducts {
-    margin-top: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.pkg-subproduct-block {
-    padding-top: 14px;
-    border-top: 1px dashed rgba(0,0,0,.08);
-}
-
-.pkg-subproduct-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #2b2b2b;
-    margin-bottom: 4px;
-}
-
-.pkg-subproduct-sub {
-    font-size: 0.92rem;
-    color: #7b7b7b;
-    margin-bottom: 8px;
-}
-
-.pkg-subproduct-desc {
-    font-size: 0.92rem;
-    color: #666;
-    margin-bottom: 10px;
-}
-
-.pkg-modal .form-check-label {
-    font-size: 0.92rem;
-    color: #59534f;
-    line-height: 1.45;
-}*/
 .pkg-subproducts {
     margin-top: 16px;
     display: flex;
@@ -950,7 +914,82 @@ Kartın üstünde brand/white renkli bir layer, scaleX(1) → scaleX(0) ile “a
 }
 
 
+/* ================= PADEL RENTAL BOX ================= */
 
+.padel-rental-box {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px solid rgba(177, 89, 63, 0.18);
+    background: rgba(177, 89, 63, 0.045);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.padel-rental-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 14px;
+    background: rgba(177, 89, 63, 0.12);
+    color: #b1593f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.padel-rental-content h6 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #222;
+}
+
+.padel-rental-content p {
+    margin: 0 0 14px;
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.padel-rental-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: #222;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all .25s ease;
+}
+
+    .padel-rental-btn:hover {
+        background: #b1593f;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+@media (max-width: 991px) {
+    .padel-rental-box {
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .padel-rental-box {
+        flex-direction: column;
+    }
+
+    .padel-rental-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
 
 
 

@@ -122,6 +122,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const pkgListEl = document.getElementById("pkgList");
     const pkgEmptyEl = document.getElementById("pkgEmpty");
+    const modalSubEl = document.getElementById("pkgModalSub");
+    const padelRentalBoxEl = document.getElementById("padelRentalBox");
     const modalTitleEl = document.getElementById("pkgModalTitle");
     const leadForm = document.getElementById("pkgLeadForm");
     const leadAlert = document.getElementById("pkgLeadAlert");
@@ -142,9 +144,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const serviceId = btn.dataset.serviceId;
             const serviceTitle = btn.dataset.serviceTitle || "Paketler";
+            const serviceSlug = btn.dataset.serviceSlug || "";
 
             // Modal başlığını set et
             modalTitleEl.textContent = `${serviceTitle} için paketlerimiz`;
+
+            togglePadelRentalBox(serviceTitle, serviceSlug);
+            if (modalSubEl) {
+                if (isPadelCategory(serviceTitle, serviceSlug)) {
+                    modalSubEl.textContent =
+                        "Ders paketleri için bize ulaşın, kort kiralama için Glass Padel App üzerinden rezervasyon yapabilirsiniz.";
+                } else {
+                    modalSubEl.textContent =
+                        "Size en uygun paketi seçin, biz sizi arayıp detayları anlatalım.";
+                }
+            }
 
             // Hidden alanları doldur
             leadCategoryIdEl.value = serviceId;
@@ -204,20 +218,20 @@ document.addEventListener("DOMContentLoaded", () => {
           ${p.description ? `<div class="pkg-parent-desc">${escapeHtml(p.description)}</div>` : ""}
 
           ${hasFeatures ? `
-            <div class="pkg-feature-grid">
-              ${p.features.map(f => `
-                <button type="button" class="pkg-feature" data-feature-id="${f.id}">
-                  <div class="pkg-feature-top">
-                    <span class="pkg-feature-count">${Number(f.totalLessonCount || 0)} ders</span>
-                    <span class="pkg-feature-badge">${f.isCancellable ? "İptalli" : "İptalsiz"}</span>
-                  </div>
-                  <div class="pkg-feature-meta">${f.productHours ? `${Number(f.productHours)} dk` : ""}</div>
-                </button>
-              `).join("")}
-            </div>
-          ` : `
-            <div class="pkg-parent-empty">Bu paket için seçenek tanımlanmamış.</div>
-          `}
+  <div class="pkg-feature-grid">
+    ${p.features.map(f => `
+      <button type="button" class="pkg-feature" data-feature-id="${f.id}">
+        <div class="pkg-feature-top">
+          <span class="pkg-feature-count">${Number(f.totalLessonCount || 0)} ders</span>
+          <span class="pkg-feature-badge">${f.isCancellable ? "İptalli" : "İptalsiz"}</span>
+        </div>
+        <div class="pkg-feature-meta">${f.productHours ? `${Number(f.productHours)} dk` : ""}</div>
+      </button>
+    `).join("")}
+  </div>
+` : (!hasSubProducts ? `
+  <div class="pkg-parent-empty">Bu paket için seçenek tanımlanmamış.</div>
+` : "")}
           ${hasSubProducts ? `
     <div class="pkg-subproducts">
     ${p.subProducts.map(sp => {
@@ -285,24 +299,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     // (İstersen bunu kapatırım)
                     const firstFeature = wrap.querySelector(".pkg-feature");
                     if (firstFeature) {
-                        // sadece bu wrap içindeki seçimi temizle
-                        wrap.querySelectorAll(".pkg-feature.is-selected").forEach(x => x.classList.remove("is-selected"));
+                        wrap.querySelectorAll(".pkg-feature.is-selected")
+                            .forEach(x => x.classList.remove("is-selected"));
+
                         firstFeature.classList.add("is-selected");
                         leadProductIdEl.value = firstFeature.dataset.featureId || "";
-                        leadProductIdEl.value = btn.dataset.featureId || "";
                     }
                 });
 
                 // Feature select (scope: sadece o parent içinde)
-                wrap.querySelectorAll(".pkg-feature").forEach(btn => {
-                    btn.addEventListener("click", (e) => {
-                        e.stopPropagation(); // accordion tıklamasını tetiklemesin
+                wrap.querySelectorAll(".pkg-feature").forEach(featureBtn => {
+                    featureBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
 
-                        wrap.querySelectorAll(".pkg-feature.is-selected").forEach(x => x.classList.remove("is-selected"));
-                        btn.classList.add("is-selected");
+                        wrap.querySelectorAll(".pkg-feature.is-selected")
+                            .forEach(x => x.classList.remove("is-selected"));
 
-                        leadProductIdEl.value = firstFeature.dataset.featureId || "";
-                        leadProductIdEl.value = btn.dataset.featureId || "";
+                        featureBtn.classList.add("is-selected");
+
+                        leadProductIdEl.value = featureBtn.dataset.featureId || "";
                     });
                 });
 
@@ -316,6 +331,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function isPadelCategory(categoryName, categorySlug) {
+        const name = (categoryName || "").toLowerCase();
+        const slug = (categorySlug || "").toLowerCase();
+
+        return (
+            name.includes("padel") ||
+            slug.includes("padel")
+        );
+    }
+
+    function togglePadelRentalBox(categoryName, categorySlug) {
+        if (!padelRentalBoxEl) return;
+
+        if (isPadelCategory(categoryName, categorySlug)) {
+            padelRentalBoxEl.classList.remove("d-none");
+        } else {
+            padelRentalBoxEl.classList.add("d-none");
+        }
+    }
     // mini helper
     function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, s => ({

@@ -39,14 +39,14 @@
     pointer-events: none;
 }
 
-    .contact-hero .container {
-        position: relative;
-        z-index: 1;
-        max-width: 980px;
-        margin: 0 auto;
-        text-align: center;
-        padding: 0 16px;
-    }
+.contact-hero .container {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 16px;
+}
 
 .contact-hero-inner {
     display: block;
@@ -87,7 +87,6 @@
         max-width: 100%;
     }
 }
-
 
 
 
@@ -442,9 +441,9 @@
     position: relative;
 }
 
-.d-none {
+/*.d-none {
     display: none !important;
-}
+}*/
 
 .btn-theme:disabled {
     opacity: 0.75;

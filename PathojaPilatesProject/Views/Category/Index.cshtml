@@ -5,7 +5,9 @@
 @using BusinessLayer.DTOs.Branch
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Hizmetlerimiz | Pathoja GYM & Wellness Club";
+    ViewData["MetaDescription"] = "Pathoja GYM & Wellness Club hizmetleri arasında pilates, reformer pilates, klinik pilates, hamile pilatesi, fitness, hyrox, dans, padel ve boks seçenekleri yer alır.";
+    ViewData["CanonicalUrl"] = "https://pathoja.com/hizmetlerimiz";
     Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
 
     Func<string, string> HeroImg =
@@ -210,13 +212,14 @@
     private static string LabelOf(string slug) => slug switch
     {
         "pilates" => "Pilates",
-        "hamile" => "Hamile Pilates",
+        "hamile" => "Hamile",
+        "reformer" => "Reformer",
         "crossfit" => "Crossfit",
         "dans" => "Dans",
         "fitness" => "Fitness",
         "hyrox" => "Hyrox",
-        "padel" => "Padel Tenis",
-        "boks" => "Boks",
+        "padel" => "Padel",
+        "yoga" => "Yoga",
         _ => "Hizmet"
     };
 }
@@ -245,11 +248,42 @@
                         <!-- SOL: Paket listesi -->
                         <div class="col-lg-7">
                             <h6 class="pkg-section-title">Bu hizmet için paketler</h6>
+
                             <div id="pkgList" class="pkg-list">
                                 <!-- JS ile doldurulacak -->
                             </div>
+
                             <div id="pkgEmpty" class="alert alert-light border d-none">
                                 Bu hizmet için tanımlı paket bulunamadı. Formu doldurarak bilgi talep edebilirsiniz.
+                            </div>
+
+                            <!-- Padel İçin Özelleştirme -->
+                            <div id="padelRentalBox" class="padel-rental-box d-none">
+                                <div class="padel-rental-icon">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                </div>
+
+                                <div class="padel-rental-content">
+                                    <h6>Kort Kiralama</h6>
+                                    <p>
+                                        Padel kort kiralama için müsait saatleri Glass Padel App üzerinden görüntüleyerek rezervasyon oluşturabilirsiniz.
+                                        Dilerseniz detaylı bilgi ve yönlendirme için bizi arayabilirsiniz.
+                                    </p>
+
+                                    <a href="https://glasspadelapp.com/"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="padel-rental-btn">
+                                        <i class="fa-solid fa-mobile-screen-button"></i>
+                                        Glass App ile Kort Kirala                                       
+                                    </a>
+
+                                    <a href="tel:+905387799627"
+                                       class="padel-rental-btn padel-rental-btn-secondary">
+                                        <i class="fa-solid fa-phone"></i>
+                                        Bizi Arayın
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
@@ -300,8 +334,8 @@
                                     <button type="submit" class="btn-brand w-100">
                                         Bilgilendirme Talebi Oluştur
                                     </button>
-
                                 </form>
+
                             </div>
                         </div>
                     </div>
