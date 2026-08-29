@@ -1,32 +1,53 @@
-﻿
-@model List<PathojaPilatesProject.Models.Category.CategoryCardVM>
+﻿@model List<PathojaPilatesProject.Models.Category.CategoryCardVM>
 @using System
 @using PathojaPilatesProject.Models.Category
 @using BusinessLayer.DTOs.Branch
 
 @{
-    ViewData["Title"] = "Hizmetlerimiz | Pathoja GYM & Wellness Club";
-    ViewData["MetaDescription"] = "Pathoja GYM & Wellness Club hizmetleri arasında pilates, reformer pilates, klinik pilates, hamile pilatesi, fitness, hyrox, dans, padel ve boks seçenekleri yer alır.";
-    ViewData["CanonicalUrl"] = "https://pathoja.com/hizmetlerimiz";
+    int? selectedBranchId = ViewBag.SelectedBranchId as int?;
+    var selectedCategory = (ViewBag.SelectedCategory as string) ?? "all";
+    string categorySeoName = selectedCategory.ToLowerInvariant() switch
+    {
+        "padel" => "Padel Dersleri",
+        "pilates" => "Pilates Dersleri",
+        "reformer" => "Reformer Pilates",
+        "hamile" => "Hamile Pilatesi",
+        "fitness" => "Fitness",
+        "hyrox" => "Hyrox",
+        "crossfit" => "Crossfit",
+        "dans" => "Dans Dersleri",
+        "yoga" => "Yoga",
+        _ => "Hizmetlerimiz"
+    };
+
+    if (selectedCategory == "all")
+    {
+        ViewData["Title"] =
+            "Hizmetlerimiz | Pathoja GYM & Wellness Club Ankara";
+
+        ViewData["MetaDescription"] =
+            "Pathoja GYM & Wellness Club hizmetlerini keşfedin. Pilates, fitness, hyrox, crossfit, padel, yoga ve stüdyo derslerimiz Ankara şubelerimizde sizi bekliyor.";
+
+        ViewData["CanonicalUrl"] =
+            "https://pathoja.com/hizmetler";
+    }
+    else
+    {
+        ViewData["Title"] =
+            $"{categorySeoName} Ankara | Pathoja GYM & Wellness Club";
+
+        ViewData["MetaDescription"] =
+            $"Pathoja GYM & Wellness Club'da {categorySeoName.ToLower()} seçeneklerini keşfedin. Ankara'daki uzman eğitmenlerimiz ve şubelerimiz hakkında bilgi alın.";
+
+        ViewData["CanonicalUrl"] =
+            $"https://pathoja.com/hizmetler/{selectedCategory}";
+    }
+
     Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
 
     Func<string, string> HeroImg =
        file => Url.Content("~/images/Hero_Section/" + file);
 
-    // URL helper: kategori + branchId
-    string Q(string cat = "", int? branchIdParam = null, bool clearBranch = false)
-        => Url.Action("Index", new
-        {
-            cat = string.IsNullOrEmpty(cat)
-                ? (string)(ViewBag.SelectedCategory ?? "all")
-                : cat,
-            branchId = clearBranch
-                ? (int?)null
-                : (branchIdParam ?? (int?)ViewBag.SelectedBranchId)
-        })!;
-
-    int? selectedBranchId = ViewBag.SelectedBranchId as int?;
-    var selectedCategory = (ViewBag.SelectedCategory as string) ?? "all";
     var selectedParentSlug = (ViewBag.SelectedParentSlug as string) ?? "all";
     var selectedParentName = (ViewBag.SelectedParentName as string) ?? "";
 
@@ -35,19 +56,45 @@
 
     var visibleChildFilters = ViewBag.VisibleChildFilters as List<PathojaPilatesProject.Models.Category.CategoryChipVM>
                               ?? new List<PathojaPilatesProject.Models.Category.CategoryChipVM>();
-    
+
     var branches = ViewBag.Branches as List<BranchListDto> ?? new();
 
-    // Seçili şube DTO'su
+    string Q(string cat = "", int? branchIdParam = null, bool clearBranch = false)
+    {
+        var targetCat = string.IsNullOrEmpty(cat)
+            ? selectedCategory
+            : cat;
+
+        var branchId = clearBranch
+            ? (int?)null
+            : branchIdParam ?? selectedBranchId;
+
+        if (targetCat == "all")
+        {
+            return Url.RouteUrl(
+                "Hizmetler",
+                branchId.HasValue
+                    ? new { branchId }
+                    : null)!;
+        }
+
+        return Url.RouteUrl(
+            "HizmetDetay",
+            new
+            {
+                cat = targetCat,
+                branchId
+            })!;
+    }
+
     BranchListDto? selectedBranchDto = null;
     if (selectedBranchId.HasValue)
     {
         selectedBranchDto = branches.FirstOrDefault(b => b.Id == selectedBranchId.Value);
     }
 
-    // Chip’te ve boş-result mesajında gösterilecek etiket
-    string rawBranchLabel = selectedBranchDto?.Name ?? "Tüm Şubeler";
 
+    string rawBranchLabel = selectedBranchDto?.Name ?? "Tüm Şubeler";
     string selectedBranchLabel = rawBranchLabel;
 
     if (!string.IsNullOrWhiteSpace(rawBranchLabel) && rawBranchLabel != "Tüm Şubeler")
@@ -69,17 +116,15 @@
     }
 }
 
-
 @section Styles {
     <link rel="stylesheet" href="~/css/WebSite/Category/CategoryPage.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/toast.css" asp-append-version="true" />
 }
 
 
-<!-- Chipler -->
 <div class="svc-header">
     <div class="container">
-        <h1 class="svc-title">Hizmetlerimiz</h1>
+        <h2 class="svc-title">Hizmetlerimiz</h2>
         <p class="svc-lead">
             İhtiyacınıza uygun stüdyo ve eğitmenlerle hedeflerinize odaklanın.
             Derslerimiz şubelere göre değişiklik gösterebilir.
@@ -88,7 +133,6 @@
         <div class="svc-controls">
 
             <div class="svc-filters">
-                <!-- Parent chipler -->
                 <div class="cats cats-parent">
                     <a class="pill @(selectedCategory == "all" ? "active" : "")"
                        href="@Q(cat:"all", clearBranch: true)">
@@ -108,11 +152,10 @@
                     }
                 </div>
 
-                <!-- Child chipler -->
                 @if (visibleChildFilters.Any())
                 {
                     <div class="cats cats-child">
-                       
+
                         @foreach (var child in visibleChildFilters)
                         {
                             <a class="pill pill-child @(selectedCategory.Equals(child.Slug, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
@@ -137,7 +180,6 @@
     </div>
 </div>
 
-<!-- Offcanvas: Şube seçimi (SSR link) -->
 <div class="offcanvas offcanvas-end branch-panel" tabindex="-1" id="branchPanel">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title">Şubenizi Seçin</h5>
@@ -146,13 +188,10 @@
 
     <div class="offcanvas-body">
         <div class="list-group">
-            <!-- Tüm şubeler -->
             <a class="list-group-item list-group-item-action @(selectedBranchId == null ? "active" : "")"
                href="@Q(clearBranch: true)">
                 Tüm Şubeler
             </a>
-
-            <!-- Dinamik şube listesi -->
             @foreach (var br in branches)
             {
                 var isActive = selectedBranchId == br.Id;
@@ -187,15 +226,15 @@
                    value="@(selectedBranchId?.ToString() ?? "all")" />
             foreach (var svc in Model)
             {
-                
+
                 <article class="card-svc @(svc.IsWide ? "wide" : "")">
                     <div class="card-media">
-                        <img src="@svc.ImageUrl" alt="@svc.Title" />
+                        <img src="@svc.ImageUrl" alt="@svc.Title" loading="lazy" />
                         <span class="card-badge">@LabelOf(svc.CategorySlug)</span>
 
                     </div>
                     <div class="card-body">
-                        <h3 class="card-title">@svc.Title</h3>
+                        <h2 class="card-title">@svc.Title</h2>
                         <p class="card-desc">@svc.Description</p>
                         <a href="#" class="btn-brand btn-pkg-detail" data-service-id="@svc.Id" data-service-title="@svc.Title">Detay & Randevu</a>
                     </div>
@@ -228,7 +267,6 @@
     <script src="~/js/toast.js" asp-append-version="true"></script>
 }
 @section Modals {
-    <!-- Paket Detay & Randevu Modal -->
     <div class="modal fade" id="pkgModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content pkg-modal">
@@ -245,19 +283,15 @@
 
                 <div class="modal-body">
                     <div class="row g-4">
-                        <!-- SOL: Paket listesi -->
                         <div class="col-lg-7">
                             <h6 class="pkg-section-title">Bu hizmet için paketler</h6>
 
                             <div id="pkgList" class="pkg-list">
-                                <!-- JS ile doldurulacak -->
                             </div>
 
                             <div id="pkgEmpty" class="alert alert-light border d-none">
                                 Bu hizmet için tanımlı paket bulunamadı. Formu doldurarak bilgi talep edebilirsiniz.
                             </div>
-
-                            <!-- Padel İçin Özelleştirme -->
                             <div id="padelRentalBox" class="padel-rental-box d-none">
                                 <div class="padel-rental-icon">
                                     <i class="fa-solid fa-calendar-days"></i>
@@ -270,24 +304,24 @@
                                         Dilerseniz detaylı bilgi ve yönlendirme için bizi arayabilirsiniz.
                                     </p>
 
-                                    <a href="https://glasspadelapp.com/"
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       class="padel-rental-btn">
-                                        <i class="fa-solid fa-mobile-screen-button"></i>
-                                        Glass App ile Kort Kirala                                       
-                                    </a>
+                                    <div class="padel-rental-actions">
+                                        <a href="https://glasspadelapp.com/"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="padel-rental-btn">
+                                            <i class="fa-solid fa-mobile-screen-button"></i>
+                                            Glass App ile Kort Kirala
+                                        </a>
 
-                                    <a href="tel:+905387799627"
-                                       class="padel-rental-btn padel-rental-btn-secondary">
-                                        <i class="fa-solid fa-phone"></i>
-                                        Bizi Arayın
-                                    </a>
+                                        <a href="tel:+905387799627"
+                                           class="padel-rental-btn padel-rental-btn-secondary">
+                                            <i class="fa-solid fa-phone"></i>
+                                            Bizi Arayın
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- SAĞ: İletişim formu -->
                         <div class="col-lg-5">
                             <div class="pkg-lead-box">
 
@@ -335,7 +369,6 @@
                                         Bilgilendirme Talebi Oluştur
                                     </button>
                                 </form>
-
                             </div>
                         </div>
                     </div>

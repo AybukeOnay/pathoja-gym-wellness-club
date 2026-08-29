@@ -1,9 +1,8 @@
-﻿// contact-branches.js
+﻿
 document.addEventListener("DOMContentLoaded", () => {
     const tabsContainer = document.getElementById("branchTabs");
     if (!tabsContainer) return;
 
-    // Detay paneli elementleri (ID'ler değişmedi)
     const nameEl = document.getElementById("dName");
     const addrEl = document.getElementById("dAddress");
     const phoneEl = document.getElementById("dPhone");
@@ -11,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const mapEl = document.getElementById("branchMap");
     const qrImg = document.getElementById("branchQr");
 
-    // Bir <li class="branch-tab">'den meta bilgiyi oku
     function getMetaFromLi(li) {
         return {
             id: li.dataset.id || "",
@@ -25,7 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // Sol paneli güncelle
     function setDetails(meta) {
         if (nameEl) nameEl.textContent = meta.name || "";
         if (addrEl) {
@@ -71,14 +68,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // mapsUrl'den iframe için kullanılabilir bilgi çıkarmaya çalış
     function parseMapSource(meta) {
         const result = {
-            type: "fallback", // "coords" | "embed" | "query" | "fallback"
+            type: "fallback",
             value: ""
         };
 
-        // 1) Lat/Lng varsa direkt en sağlam yöntem
         const hasValidLatLng =
             meta.lat != null &&
             meta.lng != null &&
@@ -91,7 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return result;
         }
 
-        // 2) mapsUrl varsa parse etmeyi dene
         if (meta.mapsUrl) {
             try {
                 const url = new URL(meta.mapsUrl);
@@ -99,8 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 const host = (url.hostname || "").toLowerCase();
                 const path = url.pathname || "";
 
-                // 2.a) Zaten embed link ise direkt kullan
-                // örn: https://www.google.com/maps/embed?...
                 if ((host.includes("google.com") || host.includes("google.") || host.includes("maps.google")) &&
                     path.includes("/maps/embed")) {
                     result.type = "embed";
@@ -108,11 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     return result;
                 }
 
-                // 2.b) maps.app.goo.gl short link -> iframe için güvenilmez (redirect/app intent)
                 if (host.includes("maps.app.goo.gl")) {
-                    // burada exact çözemeyiz, fallback'e bırakıyoruz
                 } else {
-                    // 2.c) q / query paramları
                     const qParam = url.searchParams.get("q");
                     if (qParam && qParam.trim()) {
                         result.type = "query";
@@ -127,8 +116,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         return result;
                     }
 
-                    // 2.d) URL içinde @lat,lng yakala (çok işe yarar)
-                    // örn: .../@39.90,32.80,17z
                     const atMatch = meta.mapsUrl.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
                     if (atMatch) {
                         result.type = "coords";
@@ -136,7 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         return result;
                     }
 
-                    // 2.e) /maps/place/... path'inden place adı çek
                     const placeMatch = path.match(/\/maps\/place\/([^/]+)/i);
                     if (placeMatch && placeMatch[1]) {
                         const placeText = decodeURIComponent(placeMatch[1].replace(/\+/g, " ")).trim();
@@ -148,18 +134,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
             } catch {
-                // geçersiz URL ise sessizce fallback
             }
         }
 
-        // 3) Fallback (arama) -> name + address birlikte daha iyi sonuç verir
         const fallbackQuery = [meta.name, meta.address].filter(Boolean).join(" - ").trim();
         result.type = "fallback";
         result.value = fallbackQuery;
         return result;
     }
 
-    // Sağdaki iframe haritayı güncelle
     function setMap(meta) {
         if (!mapEl) return;
 
@@ -170,22 +153,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // coords / query / fallback -> q ile embed
         mapEl.src = `https://www.google.com/maps?q=${encodeURIComponent(parsed.value)}&hl=tr&z=16&output=embed`;
     }
 
-    // QR'ı güncelle
     function setQr(meta) {
         if (!qrImg) return;
 
-        const baseUrl = qrImg.dataset.baseUrl; // /Contact/LocationQr
+        const baseUrl = qrImg.dataset.baseUrl;
         if (!baseUrl) return;
 
-        // branchId parametresini değiştir
         qrImg.src = `${baseUrl}?branchId=${encodeURIComponent(meta.id)}`;
     }
 
-    // Aktif tab'ı işaretle + detayları/haritayı bas
     function activateTab(li) {
         tabsContainer.querySelectorAll(".branch-tab").forEach(x => x.classList.remove("active"));
         li.classList.add("active");
@@ -195,20 +174,14 @@ document.addEventListener("DOMContentLoaded", () => {
         setDetails(meta);
         setMap(meta);
         setQr(meta);
-
-        // Geçici debug için açabilirsin:
-        // console.log("Branch meta:", meta);
-        // console.log("Map src:", mapEl?.src);
     }
 
-    // Tıklama
     tabsContainer.addEventListener("click", (e) => {
         const li = e.target.closest(".branch-tab");
         if (!li) return;
         activateTab(li);
     });
 
-    // İlk açılışta aktif veya ilk li'yi yükle
     const firstActive =
         tabsContainer.querySelector(".branch-tab.active") ||
         tabsContainer.querySelector(".branch-tab");
@@ -228,7 +201,6 @@ document.addEventListener("DOMContentLoaded", function () {
     
 });
 
-// Contact form submit lock
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("contactForm");
     const submitBtn = document.getElementById("contactSubmitBtn");

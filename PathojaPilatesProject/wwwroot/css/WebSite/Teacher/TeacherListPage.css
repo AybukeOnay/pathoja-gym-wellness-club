@@ -1,7 +1,7 @@
 :root {
-    --p-brown: #b1593f; /* navbar/footer tonuna yakýn */
-    --p-orange: #c04f2d; /* buton/þerit */
-    --p-cream: #fff7f3; /* açýk zemin */
+    --p-brown: #b1593f; 
+    --p-orange: #c04f2d;
+    --p-cream: #fff7f3; 
     --p-ink: #1f1f1f;
     --p-muted: rgba(31,31,31,.65);
 }
@@ -37,14 +37,14 @@
     pointer-events: none;
 }
 
-    .teacher-hero .container {
-        position: relative;
-        z-index: 1;
-        max-width: 980px;
-        margin: 0 auto;
-        text-align: center;
-        padding: 0 16px;
-    }
+.teacher-hero .container {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 16px;
+}
 
 
 .teacher-hero-inner {
@@ -93,7 +93,6 @@
 }
 
 
-/* Card */
 .teacher-card {
     height: 100%;
     border-radius: 18px;
@@ -116,7 +115,6 @@
     padding: 18px;
 }
 
-/* Avatar */
 .teacher-avatar-wrap {
     position: relative;
     flex: 0 0 auto;
@@ -172,7 +170,6 @@
     box-shadow: 0 8px 18px rgba(0,0,0,.07);
 }
 
-/* Info + strip */
 .teacher-info {
     flex: 1 1 auto;
     display: flex;
@@ -226,21 +223,20 @@
     background: rgba(255,255,255,.55);
 }
 
-/* Detail button */
-.teacher-detail-btn {
-    display: inline-flex; /* <-- kritik */
-    align-items: center; /* þimdi çalýþacak */
-    justify-content: center;
-    gap: 6px; /* margin yerine daha temiz */
-    white-space: nowrap; /* ok alt satýra düþmesin */
 
+.teacher-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px; 
+    white-space: nowrap; 
     padding: .35rem .80rem;
     border-radius: 999px;
     border: 1px solid #1f1f1f;
     background: transparent;
     color: #1f1f1f;
     font-weight: 500;
-    font-size: .95rem; /* .99 yerine bir týk küçült, sýðma artar */
+    font-size: .95rem; 
     line-height: 1;
     box-shadow: none;
 }
@@ -253,14 +249,13 @@
 }
 
 .teacher-detail-btn .arrow {
-    margin-left: 0; /* gap kullanýyoruz */
+    margin-left: 0; 
     font-weight: 400;
     opacity: .85;
     line-height: 1;
     transform: translateY(1px);
 }
 
-/* Modal */
 .teacher-modal {
     border-radius: 18px;
     overflow: hidden;
@@ -367,7 +362,6 @@
     font-weight: 900;
 }
 
-/* Responsive */
 @media (max-width: 576px) {
     .teacher-card-body {
         padding: 14px;

@@ -1,40 +1,31 @@
-﻿<footer class="footer">
+﻿@* <footer class="footer">
     <div class="container">
         <div class="row">
-
-            <!-- Logo ve kısa info -->
             <div class="col-md-3 footer-logo">
                 <img src="~/images/logo_nav_white.png"
                      alt="Pathoja Wellness Club"
                      class="footer-logo-img" />
             </div>
-
-            <!-- Menü linkleri -->
             <div class="col-md-3 footer-links">
                 <h5>Menü</h5>
                 <ul>
-                    <li><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
-                    <li><a asp-controller="About" asp-action="Index">Hakkımızda</a></li>
+                    <li><a asp-route="AnaSayfa">Ana Sayfa</a></li>
+                    <li><a asp-route="Hakkimizda">Hakkımızda</a></li>
                     <li><a asp-controller="Category" asp-action="Index">Hizmetlerimiz</a></li>
-                    <li><a asp-controller="Teacher" asp-action="ListTeacher">Eğitmenlerimiz</a></li>
-                    <li><a asp-controller="Gallery" asp-action="Index">Galeri</a></li>
-                    <li><a asp-controller="Contact" asp-action="Index">İletişim</a></li>
+                    <li><a asp-route="Ekibimiz">Ekibimiz</a></li>
+                    <li><a asp-route="Iletisim">İletişim</a></li>
                 </ul>
             </div>
-
             <div class="col-md-3 footer-contact">
                 <h5>İletişim</h5>
-
                 <p>
                     <i class="bi bi-telephone"></i>
                     <a class="footer-link" href="tel:+905387799627">538 779 96 27</a>
                 </p>
-
                 <p>
                     <i class="bi bi-envelope"></i>
                     <a class="footer-link" href="mailto:contact@pathoja.com">contact@pathoja.com</a>
                 </p>
-
                 <p>
                     <i class="bi bi-geo-alt"></i>
                     <a class="footer-link" target="_blank" rel="noopener"
@@ -42,7 +33,6 @@
                         Pathoja - Alacaatlı 
                     </a>
                 </p>
-
                 <p>
                     <i class="bi bi-geo-alt"></i>
                     <a class="footer-link" target="_blank" rel="noopener"
@@ -50,7 +40,6 @@
                         Pathoja - İncek
                     </a>
                 </p>
-
                 <p>
                     <i class="bi bi-geo-alt"></i>
                     <a class="footer-link" target="_blank" rel="noopener"
@@ -59,21 +48,145 @@
                     </a>
                 </p>
             </div>
-
-
-            <!-- Sosyal medya -->
             <div class="col-md-3 footer-social">
                 <h5>Bizi Takip Edin</h5>
                 <div class="social-icons">
                     <a href="https://www.instagram.com/pathoja_/" target="_blank"><i class="bi bi-instagram"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61552284632391&locale=tr_TR" target="_blank"><i class="bi bi-facebook"></i></a>
-                    @* <a href="#"><i class="bi bi-twitter-x"></i></a> *@
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom text-center mt-4">
+            <p>© @DateTime.Now.Year Pathoja GYM & Wellness Club | Tüm Hakları Saklıdır</p>
+        </div>
+    </div>
+</footer>
+ *@
+
+<footer class="footer">
+    <div class="container">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-5 footer-main-row">
+
+            <div class="col footer-logo">
+                <img src="~/images/logo_nav_white.png"
+                     alt="Pathoja Wellness Club"
+                     class="footer-logo-img" />
+            </div>
+
+            <div class="col footer-links">
+                <h5>Kurumsal</h5>
+                <ul>
+                    <li><a asp-route="AnaSayfa">Ana Sayfa</a></li>
+                    <li><a asp-route="Hakkimizda">Hakkımızda</a></li>
+                    <li><a asp-route="Ekibimiz">Ekibimiz</a></li>
+                    <li><a asp-route="Iletisim">İletişim</a></li>
+                </ul>
+            </div>
+
+            <div class="col footer-links">
+                <h5>Hizmetlerimiz</h5>
+                <ul>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="pilates">Pilates</a></li>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="fitness">Fitness</a></li>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="padel">Padel</a></li>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="hyrox">Hyrox</a></li>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="yoga">Yoga</a></li>
+                    <li><a asp-route="HizmetDetay" asp-route-cat="crossfit">Crossfit</a></li>
+                    <li><a asp-route="Hizmetler">Tüm Hizmetler</a></li>
+                </ul>
+            </div>
+
+            <div class="col footer-contact">
+                <h5>İletişim</h5>
+                <p>
+                    <i class="bi bi-telephone"></i>
+                    <a class="footer-link" href="tel:+905387799627">
+                        538 779 96 27
+                    </a>
+                </p>
+                <p>
+                    <i class="bi bi-envelope"></i>
+                    <a class="footer-link" href="mailto:contact@pathoja.com">
+                        contact@pathoja.com
+                    </a>
+                </p>
+                <div class="footer-branch">
+                    <strong class="footer-branch-name">Pathoja - İncek</strong>
+                    <p class="footer-branch-address">
+                        <i class="bi bi-geo-alt"></i>
+                        <a class="footer-link"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           href="https://maps.app.goo.gl/CyN5hFYQxTY2a6rw5">
+                            İncek, 1002. Sk. 21A D:A, 06830 Gölbaşı/Ankara
+                        </a>
+                    </p>                 
+                </div>
+
+                <div class="footer-branch">
+                    <strong class="footer-branch-name">Pathoja - Alacaatlı</strong>
+                    <p class="footer-branch-address">
+                        <i class="bi bi-geo-alt"></i>
+                        <a class="footer-link"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           href="https://maps.app.goo.gl/pX8xgEoV8Jwg1ggR7">
+                            Alacaatlı Mahallesi, İncek, 3602. Sk No:8 D:13,
+                            06810 Çankaya/Ankara
+                        </a>
+                    </p>
+                </div>
+
+                <div class="footer-branch">
+                    <strong class="footer-branch-name">Pathoja Wellness Club - Alacaatlı</strong>
+                    <p class="footer-branch-address">
+                        <i class="bi bi-geo-alt"></i>
+                        <a class="footer-link"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           href="https://maps.app.goo.gl/DZXXgL7WU8WaBDLx9">
+                            Blue Çarşı, Alacaatlı, İncek Bulvarı No:227 F/65 Blok,
+                            06810 Çankaya/Ankara
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="col footer-social">
+                <h5>Bizi Takip Edin</h5>
+
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/pathoja_/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="Pathoja Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="https://www.facebook.com/profile.php?id=61552284632391&locale=tr_TR"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="Pathoja Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                </div>
+
+                <div class="footer-hours">
+                    <h5>Çalışma Saatleri</h5>
+                    <p>Hafta içi: 07:00 - 22:00</p>
+                    <p>Hafta sonu: 09:00 - 20:00</p>
                 </div>
             </div>
 
         </div>
 
-        <!-- Telif hakkı -->
+       @*  <div class="footer-legal-row">
+            <ul class="footer-legal-links">
+                <li><a asp-route="KvkkAydinlatma">KVKK Aydınlatma Metni</a></li>
+                <li><a asp-route="GizlilikPolitikasi">Gizlilik Politikası</a></li>
+            </ul>
+        </div> *@
+
         <div class="footer-bottom text-center mt-4">
             <p>© @DateTime.Now.Year Pathoja GYM & Wellness Club | Tüm Hakları Saklıdır</p>
         </div>

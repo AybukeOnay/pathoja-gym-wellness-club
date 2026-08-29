@@ -10,6 +10,7 @@ using QRCoder;
 
 namespace PathojaPilatesProject.Controllers
 {
+    [Route("iletisim")]
     public class ContactController : Controller
     {
         private readonly IBranchService _branchService;
@@ -25,6 +26,7 @@ namespace PathojaPilatesProject.Controllers
             _contactPageValidator = contactPageValidator;
         }
 
+        [HttpGet(Name = "Iletisim")]
         public async Task<IActionResult> Index()
         {
             var branchList = await _branchService.GetActiveBranchesAsync();
@@ -85,25 +87,28 @@ namespace PathojaPilatesProject.Controllers
             return _mapper.Map<List<BranchListVM>>(branchList);
         }
 
-        [HttpGet]
+        [HttpGet("konum-qr")]
         public async Task<IActionResult> LocationQr(int branchId)
         {
             var branch = await _branchService.GetByIdAsync(branchId);
             if (branch == null)
                 return NotFound();
 
-            // Branch'ten Google Maps linkini al
             var googleMapsUrl = branch.GoogleMapsUrl;
-
-            // (Opsiyonel) Boşsa adres/lat-lng'den kendin oluşturmak istersen burada fallback yazabilirsin
-
             using var qrGenerator = new QRCodeGenerator();
             using var qrData = qrGenerator.CreateQrCode(googleMapsUrl, QRCodeGenerator.ECCLevel.Q);
 
             var qrCode = new PngByteQRCode(qrData);
-            byte[] qrBytes = qrCode.GetGraphic(10); // 10: daha kompakt QR
+            byte[] qrBytes = qrCode.GetGraphic(10);
 
             return File(qrBytes, "image/png");
+        }
+
+        [HttpGet("~/Contact")]
+        [HttpGet("~/Contact/Index")]
+        public IActionResult LegacyContactUrl()
+        {
+            return RedirectPermanent("/iletisim");
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Diagnostics;
 
 namespace PathojaPilatesProject.Controllers
 {
+    [Route("")]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -16,6 +17,7 @@ namespace PathojaPilatesProject.Controllers
             _configuration = configuration;
         }
 
+        [HttpGet(Name = "AnaSayfa")]
         public IActionResult Index()
         {
             var popupEvent = _configuration
@@ -35,15 +37,24 @@ namespace PathojaPilatesProject.Controllers
             return View(null);
         }
 
+        [HttpGet("Privacy")]
         public IActionResult Privacy()
         {
             return View();
         }
 
+        [HttpGet("~/Home/Error")]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        [HttpGet("~/Home")]
+        [HttpGet("~/Home/Index")]
+        public IActionResult LegacyHomeUrl()
+        {
+            return RedirectPermanent("/");
         }
     }
 }

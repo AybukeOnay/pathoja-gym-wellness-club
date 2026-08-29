@@ -1,13 +1,13 @@
 ﻿function openSidePanel(panelId) {
     document.getElementById(panelId).classList.add("open");
     document.getElementById("overlay-backdrop").classList.add("active");
-    document.body.style.overflow = "hidden"; // scroll kapalı
+    document.body.style.overflow = "hidden";
 }
 
 function closeSidePanel(panelId) {
     document.getElementById(panelId).classList.remove("open");
     document.getElementById("overlay-backdrop").classList.remove("active");
-    document.body.style.overflow = ""; // scroll geri açılır
+    document.body.style.overflow = "";
 }
 
 document.addEventListener("keydown", function (e) {

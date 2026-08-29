@@ -16,7 +16,7 @@ using PathojaPilatesProject.ValidationRules.Contact;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -46,10 +46,10 @@ builder.Services.AddScoped<IMailService, SmtpMailService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opt =>
     {
-        opt.LoginPath = "/Login/Index";          // yetkisiz yakalanırsa buraya
-        opt.AccessDeniedPath = "/Login/Denied";  // yetkisi yoksa buraya
+        opt.LoginPath = "/Login/Index";          
+        opt.AccessDeniedPath = "/Login/Denied"; 
         opt.Cookie.HttpOnly = true;
-        opt.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS
+        opt.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         opt.SlidingExpiration = true;
         opt.ExpireTimeSpan = TimeSpan.FromDays(14);
     });
@@ -58,19 +58,21 @@ builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseExceptionHandler("/Hata/SunucuHatasi");
     app.UseHsts();
 }
+
+app.UseStatusCodePagesWithReExecute("/404");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

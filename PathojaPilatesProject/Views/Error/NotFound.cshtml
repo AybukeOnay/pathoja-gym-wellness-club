@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Sayfa Bulunamadı | Pathoja";
+    ViewData["MetaDescription"] = "Aradığınız sayfa bulunamadı. Pathoja GYM & Wellness Club ana sayfasına dönerek hizmetlerimizi keşfedin.";
+    ViewData["Robots"] = "noindex, follow";
+
+    Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/WebSite/Error/NotFoundPage.css" />
+}
+
+<section class="not-found-page">
+    <div class="container">
+        <div class="not-found-content">
+
+            <span class="not-found-code">404</span>
+
+            <h1>Aradığınız Sayfayı Bulamadık</h1>
+
+            <p>
+                Aradığınız sayfa kaldırılmış, taşınmış veya adresi yanlış yazılmış olabilir.
+                Ana sayfaya dönebilir ya da hizmetlerimizi incelemeye devam edebilirsiniz.
+            </p>
+
+            <div class="not-found-actions">
+                <a asp-route="AnaSayfa" class="not-found-btn not-found-btn-primary">
+                    <i class="fa-solid fa-house"></i>
+                    Ana Sayfaya Dön
+                </a>
+
+                <a asp-route="Hizmetler" class="not-found-btn not-found-btn-secondary">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    Hizmetleri İncele
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+
+

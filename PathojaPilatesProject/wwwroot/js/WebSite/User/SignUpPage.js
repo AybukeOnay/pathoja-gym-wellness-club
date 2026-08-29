@@ -3,14 +3,13 @@
     setupPasswordToggle("confirmPassword", "toggleConfirmPassword");
 });
 
-//TOOLTIP - HATALAR İÇİN
 document.addEventListener("DOMContentLoaded", function () {
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 });
-//
+
 
 function setupPasswordToggle(inputId, toggleId) {
     const input = document.getElementById(inputId);

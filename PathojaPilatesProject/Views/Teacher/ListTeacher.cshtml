@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Ekibimiz | Pathoja GYM & Wellness Club";
-    ViewData["MetaDescription"] = "Pathoja GYM & Wellness Club eğitmen ekibini yakından tanıyın. Ankara İncek ve Alacaatlı şubelerinde pilates, fitness, dans, hyrox ve wellness alanlarında hizmet veren uzman eğitmenlerimizle tanışın.";
+    ViewData["MetaDescription"] = "Pathoja GYM & Wellness Club eğitmen ekibini yakından tanıyın. Ankara İncek ve Alacaatlı şubelerinde pilates, fitness, dans, hyrox ve padel alanlarında hizmet veren uzman eğitmenlerimizle tanışın.";
     ViewData["CanonicalUrl"] = "https://pathoja.com/ekibimiz";
 
     Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
@@ -43,15 +43,13 @@
             @foreach (var t in Model)
             {
                 var modalId = $"teacherModal_{t.Id}";
-
                 <div class="col-12 col-md-6 col-lg-4">
-                    <div class="teacher-card">
+                    <article class="teacher-card">
                         <div class="teacher-card-body">
-
                             <div class="teacher-avatar">
                                 @if (!string.IsNullOrWhiteSpace(t.ImageUrl) && !t.ImageUrl.Contains("default-teacher.png"))
                                 {
-                                    <img src="@t.ImageUrl" alt="@t.FullName" />
+                                    <img src="@t.ImageUrl" alt="@t.FullName - Pathoja eğitmeni" />
                                 }
                                 else
                                 {
@@ -65,7 +63,7 @@
                                 <div class="teacher-strip"></div>
 
                                 <div class="teacher-text">
-                                    <div class="teacher-name">@t.FullName</div>
+                                    <h2 class="teacher-name">@t.FullName</h2>
                                     <div class="teacher-meta">@t.Title</div>
                                     <div class="teacher-area">@t.Area</div>
 
@@ -81,7 +79,7 @@
                                 <span class="arrow">→</span>
                             </button>
                         </div>
-                    </div>
+                    </article>
                 </div>
             }
         </div>
@@ -101,14 +99,14 @@
                             <div class="teacher-modal-sub">@t.Title • @t.BranchLabel</div>
                         </div>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                     </div>
 
                     <div class="modal-body teacher-modal-body">
                         <div class="row g-4 align-items-start">
                             <div class="col-12 col-md-5">
                                 <div class="teacher-modal-photo">
-                                    <img src="@t.ImageUrl" alt="@t.FullName" />
+                                    <img src="@t.ImageUrl" alt="@t.FullName - Pathoja eğitmeni" />
                                 </div>
                             </div>
 
@@ -122,34 +120,14 @@
                                     <div class="sec-title">Hakkında</div>
                                     <p class="sec-p">@t.Bio</p>
                                 </div>
-
-                                @* @if (t.Tags?.Any() == true)
-                                {
-                                    <div class="teacher-modal-section">
-                                        <div class="sec-title">Öne Çıkanlar</div>
-                                        <div class="tag-row">
-                                            @foreach (var tag in t.Tags)
-                                            {
-                                                <span class="tag">@tag</span>
-                                            }
-                                        </div>
-                                    </div>
-                                } *@
-
-                               @*  <div class="teacher-modal-actions">
-                                    <button class="btn teacher-ghost" type="button" data-bs-dismiss="modal">Kapat</button>
-                                </div> *@
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
     }
 }
-
-
 
 @section Scripts {
     <script src="~/js/WebSite/Teacher/TeacherListPage.js" asp-append-version="true"></script>

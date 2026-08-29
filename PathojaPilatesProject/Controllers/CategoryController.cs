@@ -29,6 +29,9 @@ namespace PathojaPilatesProject.Controllers
             _contactService = contactService;
             _branchService = branchService;
         }
+
+        [HttpGet("/hizmetler", Name = "Hizmetler")]
+        [HttpGet("/hizmetler/{cat}", Name = "HizmetDetay")]
         public async Task<IActionResult> Index(int? branchId, string cat = "all")
         {
             const int languageId = 1;
@@ -37,15 +40,12 @@ namespace PathojaPilatesProject.Controllers
 
             if (!string.Equals(cat, "all", StringComparison.OrdinalIgnoreCase))
             {
-                // Önce branch bağımsız tüm kayıtları çek
                 var allDtos = await _categoryService.GetCategoryCardsAsync(languageId, null);
-
-                // Seçilen kategoriye ait tüm kayıtlar
+               
                 var categoryDtos = allDtos
                     .Where(x => string.Equals(x.CategorySlug, cat, StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                // Bu kategori hangi branch'lerde var?
                 var categoryBranchNames = categoryDtos
                     .SelectMany(x => x.Branches ?? new List<string>())
                     .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -61,10 +61,8 @@ namespace PathojaPilatesProject.Controllers
                     branchId = distinctBranchIds.First();
                 }
 
-                // Aktif branch listesi
                 var branches = await _branchService.GetActiveBranchesAsync();
 
-                // Branch name -> id eşleştirme
                 var matchingBranchIds = branches
                     .Where(b => categoryBranchNames.Any(cb =>
                         string.Equals(cb, b.Name, StringComparison.OrdinalIgnoreCase)))
@@ -72,13 +70,11 @@ namespace PathojaPilatesProject.Controllers
                     .Distinct()
                     .ToList();
 
-                // Eğer kategori sadece tek şubede varsa branch otomatik o şubeye geçsin
                 if (matchingBranchIds.Count == 1)
                 {
                     branchId = matchingBranchIds.First();
                 }
 
-                // Son listeyi branch durumuna göre oluştur
                 if (branchId.HasValue)
                 {
                     var selectedBranch = branches.FirstOrDefault(b => b.Id == branchId.Value);
@@ -185,11 +181,28 @@ namespace PathojaPilatesProject.Controllers
 
             return View(model);
         }
-        
+
+        [HttpGet("/Category")]
+        [HttpGet("/Category/Index")]
+        public IActionResult LegacyCategoryUrl(string? cat, int? branchId)
+        {
+            if (string.IsNullOrWhiteSpace(cat) ||
+                cat.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectPermanent("/hizmetler");
+            }
+
+            var target = $"/hizmetler/{cat}";
+
+            if (branchId.HasValue)
+                target += $"?branchId={branchId.Value}";
+
+            return RedirectPermanent(target);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetProductsForCategory(int categoryId)
         {
-            // örn: HttpContext'ten currentLanguageId çekebilirsin
             int languageId = 1;  //TO-DO DİL DİNAMİK OLMALI
 
             var dtos = await _productService.GetProductsForCategoryAsync(categoryId, languageId);

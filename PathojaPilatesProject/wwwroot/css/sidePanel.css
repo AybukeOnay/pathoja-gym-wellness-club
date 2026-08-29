@@ -1,20 +1,19 @@
-/* Ortak side panel yapýsý */
 .sidepanel {
     height: 100%;
-    width: 600px; /* sabit geniþlik */
+    width: 600px; 
     position: fixed;
     top: 0;
-    right: -600px; /* gizli durumda saða itilmiþ */
+    right: -600px; 
     background-color: #fff;
     overflow-x: hidden;
-    transition: right 0.4s; /* animasyon */
+    transition: right 0.4s;
     box-shadow: -3px 0px 8px rgba(0, 0, 0, 0.3);
     padding: 20px;
     z-index: 2001;
 }
 
 .sidepanel.open {
-    right: 0; /* ortak geniþlik */
+    right: 0;
 }
 
 .sidepanel-body form{
@@ -23,12 +22,12 @@
 
 .sidepanel-header {
     display: flex;
-    justify-content: center; /* baþlýðý ortala */
+    justify-content: center; 
     align-items: center;
     border-bottom: 1px solid #ddd;
-    padding: 10px 20px; /* sað boþluk normal býrak */
+    padding: 10px 20px;
     margin-bottom: 15px;
-    position: relative; /* çarpýyý absolute ile sabitlemek için */
+    position: relative; 
 }
 
 .sidepanel-header h3 {
@@ -69,13 +68,3 @@
     display: block;
     pointer-events: all;
 }
-
-
-/*.sidepanel-body input.form-control {
-    position: relative !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 10px 0 !important;
-    width: 100% !important;
-    display: block !important;
-}*/

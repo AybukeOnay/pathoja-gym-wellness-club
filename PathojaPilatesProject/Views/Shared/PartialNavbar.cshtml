@@ -14,8 +14,6 @@
 
 <nav class="navbar navbar-expand-lg main-navbar sticky-top">
     <div class="container navbar-3col">
-
-        <!-- SOL: LOGO -->
         <a class="navbar-brand brand-navbar" asp-controller="Home" asp-action="Index">
             <img src="~/images/logo_nav_white.png" class="brand-logo d-none d-md-block" alt="Pathoja Wellness Club" />
 
@@ -28,8 +26,6 @@
                 </span>
             </span>
         </a>
-
-        <!-- MOBIL MENU BUTONU -->
         <button class="navbar-toggler custom-toggler"
                 type="button"
                 data-bs-toggle="collapse"
@@ -40,28 +36,26 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- ORTA: MENÜ -->
         <div class="collapse navbar-collapse navbar-center" id="navbarNav">
             <ul class="navbar-nav main-nav">
                 <li class="nav-item">
-                    <a class="nav-link nav-link-main @(isCtrl("Home") ? "active" : "")" href="/Home/Index">Ana Sayfa</a>
+                    <a class="nav-link nav-link-main @(isCtrl("Home") ? "active" : "")" asp-route="AnaSayfa">Ana Sayfa</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link nav-link-main @(isCtrl("About") ? "active" : "")" href="/About/Index">Hakkımızda</a>
+                    <a class="nav-link nav-link-main @(isCtrl("About") ? "active" : "")" asp-route="Hakkimizda">Hakkımızda</a>
                 </li>
 
                 @await Component.InvokeAsync("NavbarCategory")
 
                 <li class="nav-item">
-                    <a class="nav-link nav-link-main @(isCtrl("Teacher") ? "active" : "")" href="/Teacher/ListTeacher">Ekibimiz</a>
+                    <a class="nav-link nav-link-main @(isCtrl("Teacher") ? "active" : "")" asp-route="Ekibimiz">Ekibimiz</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link nav-link-main @(isCtrl("Contact") ? "active" : "")" href="/Contact/Index">İletişim</a>
+                    <a class="nav-link nav-link-main @(isCtrl("Contact") ? "active" : "")" asp-route="Iletisim">İletişim</a>
                 </li>
 
-                <!-- MOBILDE AUTH ALANI MENÜNÜN İÇİNE -->
                 <li class="nav-item nav-item-mobile-auth d-lg-none">
                     @if (!isAuth)
                     {
@@ -80,8 +74,6 @@
                 </li>
             </ul>
         </div>
-
-        <!-- SAĞ: USER (SADECE DESKTOP) -->
         <div class="navbar-right d-none d-lg-flex">
             @if (!isAuth)
             {

@@ -7,7 +7,6 @@
     --p-cream: #fff7f3;
 }
 
-/* ---------- HERO ---------- */
 .contact-hero {
     position: relative;
     color: #1f1f1f;
@@ -89,8 +88,6 @@
 }
 
 
-
-/* ---------- WRAP ---------- */
 .contact-wrap {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 400px;
@@ -103,11 +100,6 @@
     margin-top: 56px;
 }      
 
-/*.contact-wrap .section-title {
-    grid-column: 1 / -1;*/ /* baþlýk iki kolonu kapsasýn */
-    /*margin-bottom: 12px;*/ /* formla arasý */
-/*}*/
-/* ---------- FORM ---------- */
 .section-title {
     margin: 0 0 18px;
     color: var(--text);
@@ -181,7 +173,6 @@
     transform: translateY(1px);
 }
 
-/* ---------- SIDE INFO ---------- */
 .contact-side {
     display: flex;
     flex-direction: column;
@@ -241,7 +232,7 @@
     text-decoration: underline;
 }
 
-/* ---------- MAP ---------- */
+
 .map-section {
     margin: 20px auto 70px;
 }
@@ -275,8 +266,6 @@
     border-radius: 14px;
     overflow: hidden;
 }
-
-/* Tema rengi – istersen deðiþtir: */
 
 
 .branch-detail {
@@ -356,8 +345,6 @@
     border-bottom-color: var(--theme);
 }
 
-
-/* Sekmeler (üstte gördüðün butonlar) için ufak rötuþ */
 .branch-tabs {
     display: flex;
     gap: 10px;
@@ -385,7 +372,12 @@
     color: #fff;
 }
 
-/* ---------- QR ÝÞLEMLER ---------- */
+#branchMap {
+    border: 0;
+    border-radius: 12px;
+}
+
+
 .bd-qr {
     margin-top: 1rem;
     padding-top: 0.75rem;
@@ -441,9 +433,6 @@
     position: relative;
 }
 
-/*.d-none {
-    display: none !important;
-}*/
 
 .btn-theme:disabled {
     opacity: 0.75;
@@ -475,9 +464,9 @@
     font-weight: 500;
 }
 
-    .contact-submit-box i {
-        color: #c94f2b;
-    }
+.contact-submit-box i {
+    color: #c94f2b;
+}
 
 @media (max-width: 576px) {
     .contact-submit-box {
@@ -488,8 +477,6 @@
     }
 }
 
-
-/* ---------- MOBÝL ---------- */
 @media (max-width: 992px) {
     .contact-wrap {
         grid-template-columns: 1fr;
@@ -548,7 +535,7 @@
 
     .contact-form input,
     .contact-form textarea {
-        font-size: 16px; /* iOS zoom sorununu azaltýr */
+        font-size: 16px;
         padding: 14px 14px;
     }
 

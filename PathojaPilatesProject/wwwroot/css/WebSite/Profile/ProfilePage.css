@@ -22,8 +22,6 @@
     box-shadow: 0 10px 30px rgba(0,0,0,.06);
 }
 
-/* Sol menü */
-
 .nav-vertical .nav-link,
 .nav-vertical form .nav-link {
     border: 1px solid transparent;
@@ -58,7 +56,6 @@
     border-color: rgba(192,79,45,.25);
 }
 
-/* Sað alan */
 .tab-pane .section-title {
     font-size: 20px;
     font-weight: 700;
@@ -75,11 +72,11 @@
     color: #fff;
 }
 
-    .btn-brand:hover {
-        background: var(--brand-deep);
-        border-color: var(--brand-deep);
-        color: #fff;
-    }
+.btn-brand:hover {
+    background: var(--brand-deep);
+    border-color: var(--brand-deep);
+    color: #fff;
+}
 
 .badge-soft {
     background: var(--soft);

@@ -1,26 +1,16 @@
 ﻿(function () {
-    /* ===============================
-       CONFIG
-    =================================*/
-    const STEP_MOBILE = 90;     // mobil dalga gecikmesi (ms)
-    const STEP_DESKTOP = 140;   // desktop dalga gecikmesi (ms)
-    const IO_THRESHOLD = 0.18;  // IntersectionObserver threshold
+    const STEP_MOBILE = 90;   
+    const STEP_DESKTOP = 140;  
+    const IO_THRESHOLD = 0.18;  
     const IO_ROOTMARG = '0px 0px -8% 0px';
-
-    /* ===============================
-       DOM
-    =================================*/
     const grid = document.getElementById('svcGrid');
     const branchPanel = document.getElementById('branchPanel');
 
-    /* ===============================
-       ROW META (wave delay için)
-    =================================*/
     function assignRowMeta(container) {
         if (!container) return;
         const cards = [...container.querySelectorAll('.card-svc')];
         const rows = [];
-        const tol = 18; // aynı satır kabul toleransı (px)
+        const tol = 18;
 
         cards.forEach(el => {
             const r = el.getBoundingClientRect();
@@ -39,11 +29,6 @@
         });
     }
 
-    /* ===============================
-       INTERSECTION OBSERVER
-       - viewport'a girince maskeli açılış
-       - tamamen çıkınca reset (tekrar oynayabilsin)
-    =================================*/
     const io = new IntersectionObserver((entries) => {
         entries.forEach(en => {
             const el = en.target;
@@ -60,30 +45,25 @@
                 el.classList.add('animating', 'm-reveal');
                 const onEnd = () => {
                     el.classList.remove('m-reveal', 'animating');
-                    el.classList.add('is-in'); // maske kalksın
+                    el.classList.add('is-in'); 
                     el.removeEventListener('animationend', onEnd);
                 };
                 el.addEventListener('animationend', onEnd);
             } else {
                 const fullyOut = rect.bottom <= 0 || rect.top >= vh;
                 if (fullyOut && el.classList.contains('is-in')) {
-                    el.classList.remove('is-in'); // reset
+                    el.classList.remove('is-in');
                 }
             }
         });
     }, { threshold: IO_THRESHOLD, rootMargin: IO_ROOTMARG });
 
-    /* ===============================
-       BOOT
-    =================================*/
     function boot() {
         if (!grid) return;
 
-        // Kartları sırala ve gözlemle
         assignRowMeta(grid);
         grid.querySelectorAll('.card-svc').forEach(el => io.observe(el));
 
-        // Offcanvas: linke tıklanınca paneli kapat (SSR link; sayfa değişecek)
         if (branchPanel) {
             branchPanel.querySelectorAll('.list-group-item[href]')
                 .forEach(a => a.addEventListener('click', () => {
@@ -91,14 +71,12 @@
                         const off = bootstrap.Offcanvas.getOrCreateInstance(branchPanel);
                         off.hide();
                     }
-                    // Not: SSR olduğu için sayfa yenilenecek; ekstra işlem gerekmiyor.
                 }));
         }
     }
 
     window.addEventListener('load', boot);
 
-    // Resize: satır/sütun order'larını yeniden hesapla
     let resizeT;
     window.addEventListener('resize', () => {
         clearTimeout(resizeT);
@@ -113,13 +91,10 @@
 
 
 document.addEventListener("DOMContentLoaded", () => {
-
-    // Modal elementini ve içindeki parçaları yakala
     const modalEl = document.getElementById("pkgModal");
     if (!modalEl) return;
 
     const pkgModal = new bootstrap.Modal(modalEl);
-
     const pkgListEl = document.getElementById("pkgList");
     const pkgEmptyEl = document.getElementById("pkgEmpty");
     const modalSubEl = document.getElementById("pkgModalSub");
@@ -133,11 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const leadCategoryNameEl = document.getElementById("leadCategoryName");
     const leadLoadingEl = document.getElementById("pkgLeadLoading");
     const leadSubmitBtn = document.getElementById("pkgLeadSubmitBtn");
-
     const branchInput = document.getElementById("currentBranch");
     const currentBranch = branchInput ? branchInput.value : "all";
 
-    // 1) Karttaki "Detay & Randevu" butonlarına click event bağla
     document.querySelectorAll(".btn-pkg-detail").forEach(btn => {
         btn.addEventListener("click", async (e) => {
             e.preventDefault();
@@ -145,8 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const serviceId = btn.dataset.serviceId;
             const serviceTitle = btn.dataset.serviceTitle || "Paketler";
             const serviceSlug = btn.dataset.serviceSlug || "";
-
-            // Modal başlığını set et
             modalTitleEl.textContent = `${serviceTitle} için paketlerimiz`;
 
             togglePadelRentalBox(serviceTitle, serviceSlug);
@@ -160,12 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
 
-            // Hidden alanları doldur
             leadCategoryIdEl.value = serviceId;
             leadProductIdEl.value = "";
-            leadCategoryNameEl.value = serviceTitle;// başlangıçta seçili paket yok
+            leadCategoryNameEl.value = serviceTitle;
 
-            // Formu ve alert'i resetle
             if (leadForm) {
                 leadForm.reset();
             }
@@ -173,15 +142,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 leadAlert.classList.add("d-none");
             }
 
-            // Paketleri (Product) yükle
             await loadProductsForCategory(serviceId, currentBranch);
 
-            // Modal'ı göster
             pkgModal.show();
         });
     });
 
-    // 2) Category/service id'ye göre ürün/paket listesini getiren fonksiyon
     async function loadProductsForCategory(categoryId) {
         pkgListEl.innerHTML = "";
         pkgEmptyEl.classList.add("d-none");
@@ -274,11 +240,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const head = wrap.querySelector(".pkg-parent-head");
                 const body = wrap.querySelector(".pkg-parent-body");
 
-                // Accordion toggle (aç/kapa)
                 head.addEventListener("click", () => {
                     const isOpen = head.getAttribute("aria-expanded") === "true";
-
-                    // önce hepsini kapat
                     document.querySelectorAll(".pkg-parent").forEach(x => {
                         x.classList.remove("is-open");
                         const h = x.querySelector(".pkg-parent-head");
@@ -286,17 +249,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (h) h.setAttribute("aria-expanded", "false");
                         if (b) b.hidden = true;
                     });
-
-                    // eğer zaten açıksa kapalı kalsın (toggle)
                     if (isOpen) return;
 
-                    // aç
                     head.setAttribute("aria-expanded", "true");
                     wrap.classList.add("is-open");
                     body.hidden = false;
 
-                    // Opsiyonel: açınca ilk feature otomatik seçilsin
-                    // (İstersen bunu kapatırım)
                     const firstFeature = wrap.querySelector(".pkg-feature");
                     if (firstFeature) {
                         wrap.querySelectorAll(".pkg-feature.is-selected")
@@ -307,7 +265,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 });
 
-                // Feature select (scope: sadece o parent içinde)
                 wrap.querySelectorAll(".pkg-feature").forEach(featureBtn => {
                     featureBtn.addEventListener("click", (e) => {
                         e.stopPropagation();
@@ -350,13 +307,11 @@ document.addEventListener("DOMContentLoaded", () => {
             padelRentalBoxEl.classList.add("d-none");
         }
     }
-    // mini helper
     function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, s => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
         }[s]));
     }
-    //Talep bekletme ekranı
     function setLeadLoading(isLoading) {
         if (leadLoadingEl) {
             leadLoadingEl.classList.toggle("d-none", !isLoading);
@@ -396,7 +351,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (phoneInput) {
-        // İstersen pattern de koyabiliriz
         phoneInput.setAttribute("pattern", "^[0-9]{10,11}$");
 
         phoneInput.addEventListener("invalid", function () {
@@ -431,7 +385,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         emailInput.addEventListener("input", function () {
-            // Boşken tarayıcı kendi required kontrolünü yapacak, o yüzden sil
             if (!this.value) {
                 this.setCustomValidity("");
                 return;
@@ -460,8 +413,6 @@ document.addEventListener("DOMContentLoaded", () => {
             this.setCustomValidity("");
         });
     }
-
-    // 3) Form submit → lead isteği gönder
     if (leadForm) {
         leadForm.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -521,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-//BRANCH PANELİ
+
 document.addEventListener("DOMContentLoaded", function () {
     const chip = document.getElementById("branchChip");
     const panelEl = document.getElementById("branchPanel");
@@ -534,33 +485,26 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!isDesktop()) return;
 
         const rect = chip.getBoundingClientRect();
-        const panelWidth = 340;        // CSS ile aynı
+        const panelWidth = 340;
         const margin = 16;
         const gap = 12;
-
-        // Panel butonun SAĞINA açılsın; ama ekrandan taşarsa sola kaydır
         let left = rect.right + gap;
         left = Math.min(left, window.innerWidth - panelWidth - margin);
         left = Math.max(margin, left);
-
-        // Top: butonun üst hizasına yakın dursun (istersen rect.top yerine rect.bottom da kullanabiliriz)
         let top = rect.top - 8;
-        top = Math.max(margin, Math.min(top, window.innerHeight - 260)); // 260 ~ min panel görünür alan
+        top = Math.max(margin, Math.min(top, window.innerHeight - 260));
 
         panelEl.style.setProperty("--bp-left", `${left}px`);
         panelEl.style.setProperty("--bp-top", `${top}px`);
     }
 
-    // Offcanvas açılmadan hemen önce/sonra konumla
     panelEl.addEventListener("show.bs.offcanvas", positionBranchPanel);
     panelEl.addEventListener("shown.bs.offcanvas", positionBranchPanel);
 
-    // Açıkken scroll/resize olursa konumu güncelle
     window.addEventListener("resize", () => {
         if (panelEl.classList.contains("show")) positionBranchPanel();
     });
 
-    // Sayfa içi scroll (özellikle container scroll) için:
     window.addEventListener("scroll", () => {
         if (panelEl.classList.contains("show")) positionBranchPanel();
     }, true);

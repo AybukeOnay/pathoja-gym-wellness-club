@@ -9,7 +9,8 @@
     <meta name="description"
           content="@(ViewData["MetaDescription"] ?? "Pathoja GYM & Wellness Club; Ankara İncek ve Alacaatlı şubelerinde pilates, fitness, klinik pilates, hamile pilatesi, hyrox, padel ve wellness hizmetleri sunar.")" />
 
-    <meta name="robots" content="index, follow" />
+    <meta name="robots"
+          content="@(ViewData["Robots"] ?? "index, follow")" />
 
     <link rel="canonical"
           href="@(ViewData["CanonicalUrl"] ?? "https://pathoja.com/")" />
@@ -46,23 +47,18 @@
 </head>
 <body>
     <div class="wrapper">
-        <!-- Header Menü -->
         @await Html.PartialAsync("PartialNavbar")
 
         <main class="content">
             @RenderBody()
         </main>
 
-        <!-- Hero / Slider -->
         @RenderSection("HeroSection", required: false)
         
-        <!-- Neden Biz -->
         @RenderSection("WhyUs", required: false)
 
-        <!-- Hizmetlerimiz -->
         @RenderSection("Service", required: false)
 
-        <!-- Üye Yorumları -->
         @RenderSection("Testimonial", required: false)
 
         <a href="https://wa.me/905387799627?text=Merhaba%2C%20%C3%BCyelik%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
@@ -72,7 +68,7 @@
            aria-label="WhatsApp ile bize yazın">
             <i class="fa-brands fa-whatsapp"></i>
         </a>
-        <!-- Footer -->
+
         @await Html.PartialAsync("PartialFooter")
 
         <button type="button"

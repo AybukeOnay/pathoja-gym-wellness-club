@@ -2,8 +2,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 100px); /* navbar + footer dýþýnda kalan alan */
-    /*background: linear-gradient(135deg, #f7e2d4, #fbd6c8);*/
+    min-height: calc(100vh - 100px);
     padding: 20px;
 }
 
@@ -82,7 +81,7 @@
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 5px;
-    color: #000; /* daha okunur */
+    color: #000;
 }
 
 .signup-left .form-control {
@@ -92,7 +91,7 @@
     border-radius: 8px;
     font-size: 14px;
     padding-right: 40px;
-    margin-bottom: 15px; /* label-input arasý mesafe */
+    margin-bottom: 15px;
 }
 
 .signup-left .form-control:focus {
@@ -100,36 +99,27 @@
     box-shadow: 0 0 4px rgba(192,79,45,0.5);
 }
 
-/*.password-wrapper input {
-    padding-right: 40px;*/ /* ikon kadar sað boþluk */
-/*}*/
-
 .password-wrapper {
     position: relative;
 }
 
 .password-wrapper .form-control {
-    padding-right: 40px; /* ikona yer aç */
-    /*height: 44px;*/ /* sabit yükseklik: ikon ortalansýn */
-    /*line-height: 44px;*/ /* yazýyý ortala */
+    padding-right: 40px;
 }
 
 .toggle-password {
     position: absolute;
     right: 35px;
     top: 50%;
-    /*transform: translateY(-50%);*/
     cursor: pointer;
-    display: none; /* Baþlangýçta gizli */
+    display: none;
     color: #888;
-    /*z-index: 2;*/
 }
 
 .toggle-password i {
     font-size: 16px;
 }
 
-/* Sað taraf görsel */
 .signup-right {
     flex: 1;
     background: #f7f7f7;
@@ -147,19 +137,18 @@
     border-radius: 0 15px 15px 0;
 }
 
-/******LOGIN TARAFI******/
+
 
 .login-page {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 100px); /* navbar + footer dýþýnda kalan alan */
-    /*background: linear-gradient(135deg, #f7e2d4, #fbd6c8);*/
+    min-height: calc(100vh - 100px); 
     padding: 20px;
 }
 
 .forgot-password-link {
-    color: #c24b27; /* senin tema rengine uygun */
+    color: #c24b27;
     font-size: 0.9rem;
     text-decoration: none;
 }
@@ -174,8 +163,6 @@
 }
 
 
-
-/*=========== MOBÝL ================*/
 @media (max-width: 992px) {
     .signup-page,
     .login-page {
@@ -210,7 +197,7 @@
     }
 
     .signup-left .form-control {
-        font-size: 16px; /* iPhone zoom engeli */
+        font-size: 16px;
         padding: 14px 16px;
         padding-right: 44px;
         margin-bottom: 14px;

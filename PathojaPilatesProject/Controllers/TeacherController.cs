@@ -3,6 +3,7 @@ using BusinessLayer.Abstract;
 using BusinessLayer.DTOs.Teacher;
 using BusinessLayer.ValidationRules.Teacher;
 using EntityLayer.Concrete;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PathojaPilatesProject.Models.Teacher;
@@ -10,6 +11,7 @@ using System.Globalization;
 
 namespace PathojaPilatesProject.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class TeacherController : Controller
     {
         private readonly ITeacherService _teacherService;
@@ -154,7 +156,8 @@ namespace PathojaPilatesProject.Controllers
         }
 
         //WEBSITE
-        [HttpGet]
+        [AllowAnonymous]
+        [HttpGet("/ekibimiz", Name = "Ekibimiz")]
         public async Task<IActionResult> ListTeacher()
         {
             var teacherDtos = await _teacherService.GetTeacherListForWebsiteAsync();
@@ -179,5 +182,11 @@ namespace PathojaPilatesProject.Controllers
             return View(model);
         }
 
+        [AllowAnonymous]
+        [HttpGet("/Teacher/ListTeacher")]
+        public IActionResult LegacyTeacherListUrl()
+        {
+            return RedirectPermanent("/ekibimiz");
+        }
     }
 }

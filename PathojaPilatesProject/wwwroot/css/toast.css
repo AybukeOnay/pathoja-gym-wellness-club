@@ -25,17 +25,16 @@
 .custom-toast.success {
     background-color: #c94f2b;
 }
-/* senin tema turuncu */
+
 .custom-toast.warning {
     background-color: #f0ad4e;
 }
-/* sarýmtýrak uyarý */
+
 .custom-toast.error {
     background-color: #d9534f;
 }
-/* kýrmýzý hata */
 
-/* Ýkon */
+
 .custom-toast i {
     font-size: 18px;
 }
@@ -43,23 +42,21 @@
 .error-icon {
     position: absolute;
     right: 8px;
-    top: 38px; /* input yüksekliðine göre ayarlanýr */
-    color: #C65D3D; /* Tema rengi */
+    top: 38px; 
+    color: #C65D3D;
     cursor: pointer;
     font-size: 1rem;
-    /*transform: translateY(-50%);*/
 }
 
 .form-control.is-invalid,
 .was-validated .form-control:invalid {
     background-image: none !important;
-    padding-right: .75rem; /* sað boþluðu normale çek */
+    padding-right: .75rem;
 }
 
 .form-control.is-invalid {
-    border-color: #C65D3D !important; /* tema turuncu-kahverengi */
-    box-shadow: none !important; /* istersen yumuþak gölge de ekleyebilirsin */
-    /* box-shadow: 0 0 0 .2rem rgba(198,93,61,.15) !important; */
+    border-color: #C65D3D !important; 
+    box-shadow: none !important; 
 }
 
 
