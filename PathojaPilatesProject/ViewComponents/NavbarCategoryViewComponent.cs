@@ -23,13 +23,12 @@ namespace PathojaPilatesProject.ViewComponents
 
             if (!_cache.TryGetValue(cacheKey, out List<NavbarCategoryVM>? model))
             {
-                // Servisten kategorileri çek (sende hangi metot varsa onu kullan)
                 var categories = await _categoryService.GetActiveCategoriesForNavbarAsync();
                 const int langId = 1;
 
                 model = categories
                     .Where(x => x.Active && x.ParentCategoryId == null)
-                    .OrderBy(x => x.Id) // istersen sort alanına göre değiştiririz
+                    .OrderBy(x => x.Id)
                     .Select(parent => new NavbarCategoryVM
                     {
                         Id = parent.Id,

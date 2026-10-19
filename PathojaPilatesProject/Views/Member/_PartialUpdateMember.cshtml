@@ -1,0 +1,40 @@
+﻿@model BusinessLayer.DTOs.Member.Admin.MemberUpdateDto
+
+<form asp-controller="Member" asp-action="EditMember" method="post" id="editMemberForm" class="member-edit-form" asp-antiforgery="true" novalidate>
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="member-edit-error" role="alert"></div>
+
+    <div class="member-edit-field">
+        <label asp-for="Name">Ad</label>
+        <input asp-for="Name" maxlength="100" autocomplete="given-name" />
+        <span asp-validation-for="Name" class="member-edit-error"></span>
+    </div>
+
+    <div class="member-edit-field">
+        <label asp-for="LastName">Soyad</label>
+        <input asp-for="LastName" maxlength="100" autocomplete="family-name" />
+        <span asp-validation-for="LastName" class="member-edit-error"></span>
+    </div>
+
+    <div class="member-edit-field">
+        <label asp-for="PhoneNumber">Telefon</label>
+        <input asp-for="PhoneNumber" type="tel" maxlength="20" autocomplete="tel" />
+        <span asp-validation-for="PhoneNumber" class="member-edit-error"></span>
+    </div>
+
+    <div class="member-edit-field">
+        <label asp-for="Mail">Mail</label>
+        <input asp-for="Mail" type="email" maxlength="120" autocomplete="email" />
+        <span asp-validation-for="Mail" class="member-edit-error"></span>
+    </div>
+
+    <div class="member-edit-status">
+        <input asp-for="Active" />
+        <label asp-for="Active">Üye aktif</label>
+    </div>
+
+    <div class="member-edit-actions">
+        <button type="button" class="member-action-button" data-member-panel-close>Vazgeç</button>
+        <button type="submit" class="member-action-button member-action-primary" disabled>Kaydet</button>
+    </div>
+</form>

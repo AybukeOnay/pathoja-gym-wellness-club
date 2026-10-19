@@ -1,0 +1,68 @@
+﻿@model PathojaPilatesProject.Models.Admin.Product.ProductCreateVM
+
+<form asp-controller="Product" asp-action="AddProduct" method="post" id="createProductForm" class="product-create-form" asp-antiforgery="true" novalidate>
+    <div asp-validation-summary="ModelOnly" class="product-create-error" role="alert"></div>
+    <div class="product-create-field">
+        <label asp-for="Product.CategoryId">Kategori
+            <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+        <select asp-for="Product.CategoryId" asp-items="Model.Categories" id="create-product-category" data-product-select>
+            <option value="">Kategori seçiniz</option>
+        </select>
+        <span asp-validation-for="Product.CategoryId" class="product-create-error"></span>
+    </div>
+    <div class="product-create-field">
+        <label asp-for="Product.Name">Paket adı
+            <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+        <input asp-for="Product.Name" maxlength="100" autocomplete="off" />
+        <span asp-validation-for="Product.Name" class="product-create-error"></span>
+    </div>
+    <div class="product-create-field">
+        <label asp-for="Product.Description"> Açıklama </label>
+        <textarea asp-for="Product.Description" rows="3" maxlength="500"></textarea>
+        <span asp-validation-for="Product.Description" class="product-create-error"></span>
+    </div>
+    <section aria-labelledby="product-feature-title">
+        <div class="product-feature-heading">
+            <div>
+                <h3 id="product-feature-title">Ders seçenekleri</h3>
+                <p>Aynı pakete farklı ders adetleri ekleyebilirsiniz.</p>
+            </div>
+        </div>
+        <span asp-validation-for="Product.Features" class="product-create-error"></span>
+        <div id="product-feature-rows">
+            @for (var index = 0; index < Model.Product.Features.Count; index++)
+            {
+                var rowData =
+                new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData)
+                {
+                    ["FeatureIndex"] = index.ToString()
+                };
+
+                @await Html.PartialAsync("_PartialProductFeatureFields", Model.Product.Features[index], rowData)
+            }
+        </div>
+
+        <button type="button" class="product-action-button" data-add-feature>
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Seçenek Ekle
+        </button>
+    </section>
+
+    <template id="product-feature-template">
+        @{
+            var templateData =
+            new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData)
+            {
+                ["FeatureIndex"] = "__index__"
+            };
+        }
+
+        @await Html.PartialAsync("_PartialProductFeatureFields", new BusinessLayer.DTOs.Product.Admin.ProductFeatureCreateDto(), templateData)
+    </template>
+    <div class="product-create-actions">
+        <button type="button" class="product-action-button" data-product-panel-close>Vazgeç</button>
+        <button type="submit" class="product-action-button product-action-primary">Kaydet</button>
+    </div>
+</form>

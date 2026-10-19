@@ -1,0 +1,164 @@
+﻿@model PathojaPilatesProject.Models.Admin.Product.ProductListVM
+
+@{
+    ViewData["Title"] = "Paketler";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/Product/product-list-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin/Product/product-create-panel.css" asp-append-version="true" />
+}
+
+<section class="product-list" aria-labelledby="product-list-title">
+    <header class="product-list-heading">
+        <div>
+            <h1 id="product-list-title">Paketler</h1>
+        </div>
+    </header>
+
+    <form asp-controller="Product" asp-action="Index" method="get" id="product-filter-form" class="product-list-filters" aria-labelledby="product-filter-title">
+        <div class="product-filter-heading">
+            <h2 id="product-filter-title">Paketleri Filtrele</h2>
+            <p>Kategori veya durum seçtiğinizde liste otomatik güncellenir.</p>
+        </div>
+        <div class="product-filter-fields">
+            <div class="product-filter-field">
+                <label for="product-category-filter">Kategori</label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" id="product-category-filter">
+                    <option value="">Tüm kategoriler</option>
+                </select>
+            </div>
+            <div class="product-filter-field">
+                <label for="product-status-filter">Durum</label>
+                <select asp-for="Status" id="product-status-filter">
+                    <option value="all">Tümü</option>
+                    <option value="active">Aktif</option>
+                    <option value="inactive">Pasif</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="product-list-empty">
+            @(Model.CategoryId.HasValue ? "Seçilen kategoride paket bulunamadı." : "Henüz paket kaydı yok.")
+        </div>
+    }
+    else
+    {
+        <div class="product-table-wrapper" role="region" aria-label="Paket listesi" tabindex="0">
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Paket Adı</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Ders Sayısı</th>
+                        <th scope="col">Ders Süresi</th>
+                        <th scope="col">İptal Hakkı</th>
+                        <th scope="col">Durum</th>
+                    </tr>
+                </thead>
+
+                @foreach (var product in Model.Items)
+                {
+                    var featureCount = Math.Max(1, product.Features.Count);
+                    <tbody class="product-row-group" data-product-id="@product.Id" data-product-active="@product.Active.ToString().ToLowerInvariant()">
+                        @for (var index = 0; index < featureCount; index++)
+                        {
+                            var feature = product.Features.Count > 0 ? product.Features[index] : null;
+                            <tr>
+                                @if (index == 0)
+                                {
+                                    <th scope="rowgroup" rowspan="@featureCount">
+                                        <button type="button" class="product-row-trigger" aria-pressed="false">@product.Name</button>
+                                        @if (product.IsSubProduct)
+                                        {
+                                            <small class="product-note">Alt paket</small>
+                                        }
+                                    </th>
+                                    <td rowspan="@featureCount">@product.CategoryName</td>
+                                }
+                                <td>@(feature?.TotalLessonCount?.ToString() ?? "—")</td>
+                                <td>@(feature?.ProductHours.HasValue == true ? $"{feature.ProductHours} dk" : "—")</td>
+                                <td>@(feature?.IsCancellable.HasValue == true ? (feature.IsCancellable.Value ? "Var" : "Yok") : "—")</td>
+                                @if (index == 0)
+                                {
+                                    <td rowspan="@featureCount">
+                                        <span class="product-status @(product.Active ? "is-active" : "")">
+                                            @(product.Active ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                }
+            </table>
+        </div>
+
+    }
+
+    @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+
+    <div class="product-actions">
+        <button type="button" class="product-action-button product-action-prices" data-product-action="prices" data-prices-url="@Url.Action("Index", "ProductPrice")" disabled>
+            <i class="fa-solid fa-tags" aria-hidden="true"></i>
+            Fiyatlar
+        </button>
+
+        <div class="product-actions-management">
+            <button type="button" class="product-action-button product-action-primary" data-product-action="create" data-create-url="@Url.Action("AddProduct", "Product")">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Yeni Paket
+            </button>
+            <button type="button" class="product-action-button" data-product-action="edit" data-edit-url="@Url.Action("EditProduct", "Product")" disabled>
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Düzenle
+            </button>
+            <button type="button" class="product-action-button" data-product-action="deactivate" disabled>
+                <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                Pasife Al
+            </button>
+        </div>
+    </div>
+
+    <form id="product-deactivate-form" asp-controller="Product" asp-action="DeactivateProduct" method="post" asp-antiforgery="true" hidden>
+        <input type="hidden" name="id" id="product-deactivate-id" />
+        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        <input type="hidden" name="page" value="@Model.Pagination.PageNumber" />
+        <input type="hidden" name="status" value="@Model.Status" />
+    </form>
+</section>
+
+@* ORTAK SAĞ PANEL *@
+<dialog id="createProductPanel" class="admin-sidepanel" aria-labelledby="create-product-title">
+    <header class="admin-sidepanel-header">
+        <h2 id="create-product-title">Yeni Paket</h2>
+        <button type="button" class="admin-sidepanel-close" data-product-panel-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="createProductPanelBody" class="admin-sidepanel-body"></div>
+</dialog>
+
+<dialog id="updateProductPanel" class="admin-sidepanel" aria-labelledby="update-product-title">
+    <header class="admin-sidepanel-header">
+        <h2 id="update-product-title">Paketi Düzenle</h2>
+        <button type="button" class="admin-sidepanel-close" data-product-update-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="updateProductPanelBody" class="admin-sidepanel-body"></div>
+</dialog>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/Product/product-list-page.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Product/product-create-panel.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Product/product-update-panel.js" asp-append-version="true"></script>
+}
+
+

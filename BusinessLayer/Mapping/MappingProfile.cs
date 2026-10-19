@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BusinessLayer.DTOs.Branch;
 using BusinessLayer.DTOs.Contact;
+using BusinessLayer.DTOs.Member.Admin;
 using BusinessLayer.DTOs.Product;
 using BusinessLayer.DTOs.Teacher;
 using BusinessLayer.DTOs.User;
@@ -62,6 +63,9 @@ namespace BusinessLayer.Mapping
                 .ForMember(dest => dest.UserRoleId, opt => opt.MapFrom(src => 2));
 
             CreateMap<Branch, BranchListDto>();
+
+            CreateMap<Member, MemberListDto>();
+            CreateMap<Member, MemberExportDto>();
 
             CreateMap<Product, ProductInfoDto>()
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Product_L.FirstOrDefault().Name))
@@ -139,6 +143,8 @@ namespace BusinessLayer.Mapping
                     if (string.IsNullOrWhiteSpace(dest.Bio))
                         dest.Bio = "Uzmanlık alanları doğrultusunda kişiye özel program planlaması yapar.";
                 });
+           
+
         }
     }
 }

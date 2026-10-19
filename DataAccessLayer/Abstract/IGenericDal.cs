@@ -14,7 +14,6 @@ namespace DataAccessLayer.Abstract
         Task DeleteAsync(T t);
         Task<List<T>> GetAllAsync();
         Task<T> GetByIdAsync(int id);
-        //T Get(Expression<Func<T, bool>> filter);
-        //List<T> GetList(Expression<Func<T, bool>> filter);
+        Task SaveChangesAsync();
     }
 }

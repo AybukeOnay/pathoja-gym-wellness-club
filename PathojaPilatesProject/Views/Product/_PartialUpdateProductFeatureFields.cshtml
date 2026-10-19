@@ -1,0 +1,80 @@
+﻿@model BusinessLayer.DTOs.Product.Admin.ProductFeatureUpdateDto
+
+@{
+    var index = ViewData["FeatureIndex"]?.ToString() ?? "0";
+    var prefix = $"Product.Features[{index}]";
+    var idPrefix = $"update-product-feature-{index}";
+}
+
+<div class="product-feature-row">
+    @Html.Hidden($"{prefix}.Id", Model.Id, new { id = $"{idPrefix}-id" })
+
+    <div class="product-create-field">
+        <label for="@(idPrefix)-count">
+            Ders sayısı <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+
+        @Html.TextBox( $"{prefix}.TotalLessonCount", Model.TotalLessonCount,
+                 new
+                 {
+                     type = "number",
+                     min = "1",
+                     step = "1",
+                     id = $"{idPrefix}-count"
+                 })
+
+        @Html.ValidationMessage( $"{prefix}.TotalLessonCount", null, new { @class = "product-create-error" })
+    </div>
+    <div class="product-create-field">
+        <label for="@(idPrefix)-duration">Ders süresi — dk</label>
+        @Html.TextBox($"{prefix}.LessonDurationMinutes",Model.LessonDurationMinutes,
+                 new
+                 {
+                     type = "number",
+                     min = "1",
+                     step = "1",
+                     id = $"{idPrefix}-duration"
+                 })
+
+        @Html.ValidationMessage($"{prefix}.LessonDurationMinutes", null, new { @class = "product-create-error" })
+    </div>
+
+    <div class="product-create-field">
+        <label for="@(idPrefix)-cancel">
+            İptal hakkı <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+
+        @Html.DropDownList($"{prefix}.IsCancellable", new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        {
+        new()
+        {
+        Text = "Seçiniz",
+        Value = "",
+        Selected = Model.IsCancellable == null
+        },
+        new()
+        {
+        Text = "Var",
+        Value = "true",
+        Selected = Model.IsCancellable == true
+        },
+        new()
+        {
+        Text = "Yok",
+        Value = "false",
+        Selected = Model.IsCancellable == false
+        }
+        },
+                 new
+                 {
+                     id = $"{idPrefix}-cancel",
+                     data_product_select = "true"
+                 })
+
+        @Html.ValidationMessage($"{prefix}.IsCancellable", null, new { @class = "product-create-error" })
+    </div>
+
+    <button type="button" class="product-feature-remove" data-remove-feature aria-label="Ders seçeneğini kaldır">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+</div>

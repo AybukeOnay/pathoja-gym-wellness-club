@@ -1,0 +1,53 @@
+﻿@model BusinessLayer.DTOs.Member.Admin.MemberCreateDto
+
+@{
+    ViewData["Title"] = "Yeni Üye";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin/Member/member-add-page.css" asp-append-version="true" />
+}
+
+<section class="member-form-page">
+    <header class="member-form-heading">
+        <h1>Yeni Üye</h1>
+        <p>Yeni üye bilgilerini kaydedin.</p>
+    </header>
+
+    <form asp-controller="Member" asp-action="AddMember" method="post" class="member-form" asp-antiforgery="true" novalidate>
+
+        <div asp-validation-summary="ModelOnly" class="member-form-error" role="alert"></div>
+
+        <div class="member-form-grid">
+            <div class="member-form-field">
+                <label asp-for="Name">Ad *</label>
+                <input asp-for="Name" autocomplete="given-name" maxlength="100"  />
+                <span asp-validation-for="Name" class="member-form-error"></span>
+            </div>
+            <div class="member-form-field">
+                <label asp-for="LastName">Soyad *</label>
+                <input asp-for="LastName" autocomplete="family-name" maxlength="100"  />
+                <span asp-validation-for="LastName" class="member-form-error"></span>
+            </div>
+            <div class="member-form-field">
+                <label asp-for="PhoneNumber">Telefon</label>
+                <input asp-for="PhoneNumber" type="tel" autocomplete="tel" maxlength="20"/>
+                <span asp-validation-for="PhoneNumber" class="member-form-error"></span>
+            </div>
+
+            <div class="member-form-field">
+                <label asp-for="Mail">E-posta</label>
+                <input asp-for="Mail" type="email" autocomplete="email" maxlength="120" />
+                <span asp-validation-for="Mail" class="member-form-error"></span>
+            </div>
+        </div>
+
+        <div class="member-form-actions">
+            <a asp-controller="Member" asp-action="Index" class="member-form-cancel">Vazgeç</a>
+            <button type="submit" class="member-form-submit"> Kaydet</button>
+        </div>
+    </form>
+</section>
+
+

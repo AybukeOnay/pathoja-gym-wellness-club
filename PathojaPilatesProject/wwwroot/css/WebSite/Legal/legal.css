@@ -1,0 +1,133 @@
+.legal-hero {
+    padding: 150px 0 70px;
+    background: radial-gradient(circle at 85% 20%, rgba(177, 89, 63, 0.12), transparent 32%), #f8f4ef;
+}
+
+.legal-hero-content {
+    max-width: 780px;
+}
+
+.legal-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #b1593f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.legal-hero h1 {
+    margin: 0 0 16px;
+    color: #222;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 700;
+    line-height: 1.08;
+}
+
+.legal-hero p {
+    max-width: 680px;
+    margin: 0;
+    color: #333;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.legal-page {
+    padding: 70px 0 90px;
+    background: #fff;
+}
+
+.legal-card {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.legal-updated {
+    margin-bottom: 42px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5e5e5;
+    color: #888;
+    font-size: 14px;
+}
+
+.legal-section {
+    margin-bottom: 46px;
+}
+
+.legal-section:last-child {
+    margin-bottom: 0;
+}
+
+.legal-section h2 {
+    margin: 0 0 18px;
+    color: #222;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.legal-section p {
+    margin: 0 0 16px;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.legal-section ul {
+    margin: 10px 0 20px;
+    padding-left: 22px;
+}
+
+.legal-section li {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.legal-section a {
+    color: #b1593f;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.legal-section a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+    .legal-hero {
+        padding: 120px 0 52px;
+    }
+
+    .legal-hero h1 {
+        font-size: 36px;
+    }
+
+    .legal-hero p {
+        font-size: 15px;
+    }
+
+    .legal-page {
+        padding: 48px 0 65px;
+    }
+
+    .legal-updated {
+        margin-bottom: 32px;
+    }
+
+    .legal-section {
+        margin-bottom: 36px;
+    }
+
+    .legal-section h2 {
+        font-size: 21px;
+    }
+
+    .legal-section p,
+    .legal-section li {
+        font-size: 15px;
+        line-height: 1.75;
+    }
+}

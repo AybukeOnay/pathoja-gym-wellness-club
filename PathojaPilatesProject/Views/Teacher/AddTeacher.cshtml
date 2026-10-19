@@ -11,25 +11,20 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" />
 }
 
-<h2 class="form-title">Öğretmen Ekleme Sayfası</h2>
+<h2 class="form-title">Eğitmen Ekleme Sayfası</h2>
 <br />
 <form asp-action="AddTeacher" method="post" enctype="multipart/form-data">
     <div class="row">
-        <!-- Ad -->
         <div class="col-md-6 mb-3">
             <label asp-for="Teacher.Name" class="form-label" >Adı*</label>
             <input asp-for="Teacher.Name" class="form-control"/>
             <span asp-validation-for="Teacher.Name" class="text-danger"></span>
         </div>
-
-        <!-- Soyad -->
         <div class="col-md-6 mb-3">
             <label asp-for="Teacher.LastName" class="form-label">Soyadı*</label>
             <input asp-for="Teacher.LastName" class="form-control" />
             <span asp-validation-for="Teacher.LastName" class="text-danger"></span>
         </div>
-
-        <!-- Fotoğraf -->
         <div class="col-md-6 mb-3">
             <label asp-for="Teacher.Image" class="form-label">Fotoğraf</label>
             <input asp-for="Teacher.ImageFile" type="file" id="ImageFileInput" class="form-control" onchange="previewImage(event)" placeholder="" />
@@ -40,15 +35,11 @@
             </div>
             <span asp-validation-for="Teacher.ImageFile" class="text-danger"></span>
         </div>
-
-        <!-- Telefon -->
         <div class="col-md-6 mb-3">
             <label asp-for="Teacher.PhoneNumber" class="form-label">Telefon Numarası</label>
             <input asp-for="Teacher.PhoneNumber" class="form-control" placeholder="(+90)" />
             <span asp-validation-for="Teacher.PhoneNumber" class="text-danger"></span>
         </div>
-
-         <!-- Mail -->
         <div class="col-md-6 mb-3">
             <label asp-for="Teacher.Mail" class="form-label">E-posta*</label>
             <input 
@@ -77,10 +68,6 @@
             </div>
             <span asp-validation-for="Teacher.Password" class="text-danger"></span>
         </div>
-
-
-
-        <!-- kategoriler -->
         <div class="col-md-6 mb-3">
             <label class="form-label">Kategoriler</label>
             <div id="selectedCategories" class="chip-container" data-select-id="CategoryIds"></div>
@@ -92,8 +79,6 @@
             </select>
             <span asp-validation-for="Teacher.CategoryIds" class="text-danger"></span>
         </div>
-
-        <!-- Şubeler -->
         <div class="col-md-6 mb-3">
             <label class="form-label">Şubeler</label>
             <div id="selectedBranches" class="chip-container" data-select-id="BranchIds"></div>
@@ -102,8 +87,6 @@
             <span asp-validation-for="Teacher.BranchIds" class="text-danger"></span>
         </div>
     </div>
-
-    <!-- Kaydet Butonu -->
     <div class="d-flex justify-content-end gap-2 mt-3">
         <a asp-action="Index" class="btn btn-sm" id="btn-cancel" style="margin-right:8px;"><i class="fa fa-undo"></i>İptal</a>
         <button type="submit" class="btn btn-sm" id="btn-save"><i class="fa fa-save"></i>Kaydet</button>

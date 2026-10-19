@@ -9,5 +9,8 @@ namespace DataAccessLayer.Abstract
 {
     public interface ICampaignDal : IGenericDal<Campaign>
     {
+        Task<List<Campaign>> GetAvailableForPriceAsync(DateTime now);
+        Task<(List<Campaign> items, int totalCount, int pageNumber)> GetAdminCampaignsPageAsync(string? search, string status, DateTime now, int pageNumber, int pageSize);
+        Task<bool> DeactivateCampaignAsync(int id);
     }
 }

@@ -29,7 +29,7 @@ namespace BusinessLayer.Concrete
                 Name = dto.Name,
                 LastName = dto.LastName,
                 Mail = dto.Mail,
-                Password = dto.Password, // Hash önerilir
+                Password = dto.Password,
                 PhoneNumber = dto.PhoneNumber,
                 UserCreatedDate = DateTime.UtcNow,
                 Active = true,
@@ -64,8 +64,6 @@ namespace BusinessLayer.Concrete
         public async Task UpdateTeacherAsync(TeacherUpdateDto teacherUpdateDto)
         {
             var teacher = await _teacherDal.GetTeacherWithRelationsAsync(teacherUpdateDto.Id);
-
-            //IMAGE
             teacher.User.Name = teacherUpdateDto.Name;
             teacher.User.LastName = teacherUpdateDto.LastName;
             teacher.User.Mail = teacherUpdateDto.Mail;

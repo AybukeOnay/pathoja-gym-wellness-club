@@ -1,0 +1,143 @@
+.product-price-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.product-price-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.product-price-heading p {
+    margin: 0;
+    color: #718096;
+}
+
+.product-price-heading .product-price-category {
+    margin-bottom: 8px;
+    color: var(--admin-accent, #b1593f);
+    font-weight: 600;
+}
+
+.product-price-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid var(--admin-accent, #b1593f);
+    border-radius: 8px;
+    color: var(--admin-accent, #b1593f);
+    white-space: nowrap;
+    text-decoration: none;
+    gap: 8px;
+}
+
+.product-price-back:hover,
+.product-price-back:focus-visible {
+    color: var(--admin-accent, #b1593f);
+    background: #f8ece6;
+    text-decoration: none;
+}
+
+.product-price-back:focus-visible {
+    outline: 2px solid var(--admin-accent, #b1593f);
+    outline-offset: 3px;
+}
+
+.product-price-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.product-price-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.product-price-table th,
+.product-price-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #edf0f3;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.product-price-table thead th {
+    background: #f8f9fb;
+    color: #465467;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-price-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.product-price-note {
+    display: block;
+    margin-top: 6px;
+    color: #718096;
+}
+
+.product-price-amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.product-price-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #edf0f3;
+    color: #596579;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.product-price-status.is-active {
+    background: #f8ece6;
+    color: var(--admin-accent, #b1593f);
+}
+
+.product-price-empty,
+.product-price-notice {
+    padding: 20px;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #fff;
+    color: #596579;
+}
+
+.product-price-notice {
+    margin-bottom: 20px;
+    border-left: 3px solid var(--admin-accent, #b1593f);
+}
+
+.product-price-date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .product-price-table tbody tr:hover {
+        background: #fcf6f3;
+    }
+}
+
+@media (max-width: 575px) {
+    .product-price-heading {
+        flex-direction: column;
+    }
+
+    .product-price-heading h1 {
+        font-size: 24px;
+    }
+}

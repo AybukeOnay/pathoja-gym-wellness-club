@@ -37,8 +37,20 @@ namespace PathojaPilatesProject.Controllers
             return View(null);
         }
 
-        [HttpGet("Privacy")]
-        public IActionResult Privacy()
+        [HttpGet("kvkk-aydinlatma-metni", Name = "KvkkAydinlatma")]
+        public IActionResult KvkkAydinlatma()
+        {
+            return View();
+        }
+
+        [HttpGet("gizlilik-politikasi", Name = "GizlilikPolitikasi")]
+        public IActionResult GizlilikPolitikasi()
+        {
+            return View();
+        }
+
+        [HttpGet("cerez-politikasi", Name = "CerezPolitikasi")]
+        public IActionResult CerezPolitikasi()
         {
             return View();
         }

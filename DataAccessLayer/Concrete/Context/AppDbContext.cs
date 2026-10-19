@@ -186,6 +186,12 @@ namespace DataAccessLayer.Concrete.Context
                 .HasOne(x => x.Skill)
                 .WithMany(s => s.TeacherSkills)
                 .HasForeignKey(x => x.SkillId);
+
+            modelBuilder.Entity<ProductPrice>()
+                .HasOne(price => price.ProductFeature)
+                .WithMany(feature => feature.ProductPrices)
+                .HasForeignKey(price => price.ProductFeatureId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

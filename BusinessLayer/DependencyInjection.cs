@@ -20,10 +20,10 @@ namespace BusinessLayer
             services.AddScoped<IUserService, UserManager>();
             services.AddScoped<IProductService, ProductManager>();
             services.AddScoped<IContactService, ContactManager>();
-
+            services.AddScoped<IMemberService, MemberManager>();
+            services.AddScoped<IProductPriceService, ProductPriceManager>();
             //services.AddScoped<ICategoryService, CategoryManager>();
-            //services.AddScoped<ICampaignService, CampaignManager>();
-            //services.AddScoped<IMemberService, MemberManager>();
+            services.AddScoped<ICampaignService, CampaignManager>();           
             // Diğer servisleri burada sırayla ekle...
 
             return services;

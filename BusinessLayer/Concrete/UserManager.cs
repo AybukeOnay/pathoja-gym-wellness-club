@@ -39,7 +39,6 @@ namespace BusinessLayer.Concrete
             if (user == null)
                 return false;
 
-            // şimdilik plain string karşılaştırma
             return user.Password == password;
         }
 

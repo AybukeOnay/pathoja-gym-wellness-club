@@ -1,0 +1,500 @@
+.pathoja-admin {
+    --admin-sidebar-width: 240px;
+    --admin-accent: #b1593f;
+    --admin-sidebar: #262d35;
+    --admin-border: #e5e7eb;
+    margin: 0;
+    background: #f5f6f8;
+    color: #27313d;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.pathoja-admin #wrapper {
+    min-height: 100vh;
+}
+
+.pathoja-admin .navbar-static-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1030;
+    width: var(--admin-sidebar-width);
+    background: var(--admin-sidebar);
+    overflow-y: auto;
+    transition: transform .2s ease;
+}
+
+.pathoja-admin .sidebar-collapse {
+    padding-bottom: 20px;
+}
+
+.pathoja-admin #side-menu,
+.pathoja-admin #side-menu ul {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pathoja-admin #side-menu .nav-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid #ffffff1f;
+    margin-bottom: 12px;
+    color: #fff;
+}
+
+.pathoja-admin .profile-element > img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+.pathoja-admin .profile-element > a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.pathoja-admin .profile-element .block {
+    display: block;
+}
+
+.pathoja-admin .profile-element .font-bold {
+    font-weight: 700;
+}
+
+.pathoja-admin .profile-element .text-muted {
+    color: #c0c8d2 !important;
+}
+
+.pathoja-admin .profile-element .text-xs {
+    font-size: 12px;
+}
+
+.pathoja-admin .profile-element .m-t-xs {
+    margin-top: 6px;
+}
+
+.pathoja-admin .logo-element {
+    display: none;
+}
+
+.pathoja-admin #side-menu > li > a,
+.pathoja-admin #side-menu > li > form > button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 20px;
+    border: 0;
+    background: transparent;
+    color: #d5dbe3;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pathoja-admin #side-menu > li > form {
+    display: block !important;
+}
+
+.pathoja-admin #side-menu > li > a > i,
+.pathoja-admin #side-menu > li > form > button > i {
+    width: 20px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.pathoja-admin #side-menu > li > a:hover,
+.pathoja-admin #side-menu > li > form > button:hover {
+    background: #ffffff0c;
+    color: #fff;
+}
+
+.pathoja-admin #side-menu > li.active > a,
+.pathoja-admin #side-menu > li.mm-active > a {
+    background: var(--admin-accent);
+    color: #fff;
+}
+
+.pathoja-admin #side-menu .nav-second-level a {
+    display: block;
+    padding: 10px 20px 10px 52px;
+    color: #c0c8d2;
+    text-decoration: none;
+}
+
+.pathoja-admin #side-menu .nav-second-level a:hover,
+.pathoja-admin #side-menu .nav-second-level li.active > a {
+    background: #ffffff0c;
+    color: #fff;
+}
+
+.pathoja-admin #side-menu .arrow {
+    margin-left: auto;
+}
+
+.pathoja-admin #side-menu .arrow::before {
+    content: "\2039";
+}
+
+.pathoja-admin #side-menu li.active > a > .arrow::before,
+.pathoja-admin #side-menu li.mm-active > a > .arrow::before {
+    content: "\2304";
+}
+
+.pathoja-admin #side-menu ul.collapse:not(.show):not(.in),
+.pathoja-admin #side-menu ul.mm-collapse:not(.mm-show) {
+    display: none;
+}
+
+.pathoja-admin #side-menu ul.collapsing,
+.pathoja-admin #side-menu ul.mm-collapsing {
+    overflow: hidden;
+    transition: height .2s ease;
+}
+
+.pathoja-admin #page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-width: 0;
+    margin-left: var(--admin-sidebar-width);
+    transition: margin-left .2s ease;
+}
+
+.pathoja-admin .admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    padding: 12px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.pathoja-admin .admin-topbar-start,
+.pathoja-admin .admin-topbar-end {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pathoja-admin .admin-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: #27313d;
+    cursor: pointer;
+}
+
+.pathoja-admin .admin-menu-toggle:hover {
+    background: #f5f6f8;
+}
+
+.pathoja-admin .admin-topbar-title {
+    font-weight: 700;
+}
+
+.pathoja-admin .admin-topbar-end a {
+    color: var(--admin-accent);
+}
+
+.pathoja-admin .admin-content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px;
+}
+
+.pathoja-admin .admin-footer,
+.pathoja-admin #page-wrapper > .footer {
+    position: static;
+    padding: 16px 28px;
+    background: #fff;
+    border-top: 1px solid var(--admin-border);
+    color: #687384;
+    font-size: 12px;
+    text-align: center;
+}
+
+.pathoja-admin.admin-sidebar-hidden .navbar-static-side {
+    transform: translateX(-100%);
+}
+
+.pathoja-admin.admin-sidebar-hidden #page-wrapper {
+    margin-left: 0;
+}
+
+.pathoja-admin .admin-sidebar-backdrop {
+    display: none;
+}
+
+.pathoja-admin :is(#side-menu a, #side-menu button, .admin-menu-toggle):focus-visible {
+    outline: 3px solid #e9a28b;
+    outline-offset: -3px;
+}
+
+/* ORTAK PANEL EKRANI */
+.admin-sidepanel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(540px, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: #27313d;
+    box-shadow: -8px 0 28px #0002;
+}
+
+.admin-sidepanel[open] {
+    display: flex;
+    flex-direction: column;
+    animation: admin-panel-enter 180ms ease-out;
+}
+
+.admin-sidepanel:not([open]) {
+    display: none;
+} 
+
+.admin-sidepanel::backdrop {
+    background: #0006;
+}
+
+.admin-sidepanel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-sidepanel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.admin-sidepanel-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #e8c5b7;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-accent);
+    cursor: pointer;
+}
+
+.admin-sidepanel-close:hover {
+    background: #f8ece6;
+}
+
+.admin-sidepanel-close:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+.admin-sidepanel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.admin-panel-open {
+    overflow: hidden;
+}
+
+.required-mark {
+    color: var(--admin-accent);
+    margin-left: 3px;
+}
+
+/* Ortak Toast Bildirimleri */
+.admin-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 3000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(360px, calc(100vw - 40px));
+    padding: 16px;
+    border: 1px solid #e8c5b7;
+    border-left: 4px solid var(--admin-accent);
+    border-radius: 10px;
+    background: #fff;
+    color: #27313d;
+    box-shadow: 0 8px 24px #0002;
+}
+
+.admin-toast strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--admin-accent);
+}
+
+.admin-toast p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.admin-toast-close {
+    flex-shrink: 0;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--admin-accent);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.admin-toast-close:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 3px;
+}
+
+.admin-list-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.admin-list-bottom p {
+    margin: 0;
+    color: #687384;
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-pagination a,
+.admin-page-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    color: #566170;
+    text-decoration: none;
+}
+
+.admin-pagination a:hover {
+    background: #f8ece6;
+    border-color: var(--admin-accent);
+    color: var(--admin-accent);
+    text-decoration: none;
+}
+
+.admin-page-current {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.admin-pagination a:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+@keyframes admin-panel-enter {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidepanel[open] {
+        animation: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .pathoja-admin .navbar-static-side {
+        transform: translateX(-100%);
+    }
+
+    .pathoja-admin #page-wrapper {
+        margin-left: 0;
+    }
+
+    .pathoja-admin.admin-sidebar-open .navbar-static-side {
+        transform: translateX(0);
+    }
+
+    .pathoja-admin.admin-sidebar-open .admin-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1029;
+        background: #0006;
+    }
+
+    .pathoja-admin .admin-topbar {
+        padding: 12px 16px;
+    }
+
+    .pathoja-admin .admin-content {
+        padding: 20px 16px;
+    }
+
+    .pathoja-admin .admin-footer {
+        padding: 16px;
+    }
+
+    .pathoja-admin.admin-sidebar-open {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .pathoja-admin .admin-topbar {
+        flex-wrap: wrap;
+    }
+
+    .pathoja-admin .admin-topbar-end {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pathoja-admin .navbar-static-side,
+    .pathoja-admin #page-wrapper,
+    .pathoja-admin #side-menu ul.collapsing,
+    .pathoja-admin #side-menu ul.mm-collapsing {
+        transition: none;
+    }
+}

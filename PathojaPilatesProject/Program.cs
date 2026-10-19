@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using CoreLayer.Utilities.Mail;
 using PathojaPilatesProject.Services.Mail;
 using PathojaPilatesProject.ValidationRules.Contact;
+using PathojaPilatesProject.Services.Excel;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,12 +42,12 @@ builder.Services.Configure<MailSettings>(
     builder.Configuration.GetSection("MailSettings"));
 
 builder.Services.AddScoped<IMailService, SmtpMailService>();
-
+builder.Services.AddScoped<IMemberExcelService, MemberExcelService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opt =>
     {
-        opt.LoginPath = "/Login/Index";          
+        opt.LoginPath = "/Login/Login";          
         opt.AccessDeniedPath = "/Login/Denied"; 
         opt.Cookie.HttpOnly = true;
         opt.Cookie.SecurePolicy = CookieSecurePolicy.Always;

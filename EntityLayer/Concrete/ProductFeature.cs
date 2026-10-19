@@ -15,7 +15,9 @@ namespace EntityLayer.Concrete
 
         public int? ProductHours { get; set; }
         public int? TotalLessonCount { get; set; }
-        public bool? IsCancellable { get; set; }       // iptalli/iptalsiz
+        public bool? IsCancellable { get; set; }       
         public bool Active { get; set; } = true;
+
+        public ICollection<ProductPrice> ProductPrices { get; set; }
     }
 }

@@ -468,6 +468,71 @@
     color: #c94f2b;
 }
 
+.phone-contact {
+    flex: 1;
+    min-width: 0;
+}
+
+.phone-contact-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin-top: 12px;
+}
+
+    .phone-contact-item + .phone-contact-item {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #eee;
+    }
+
+.phone-contact-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text, #222);
+}
+
+.phone-contact-location {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #666;
+}
+
+.phone-contact-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--theme, #b1593f);
+    text-decoration: none;
+}
+
+.phone-contact-number i {
+    font-size: 14px;
+}
+
+.phone-contact-number:hover {
+    color: var(--theme, #b1593f);
+    text-decoration: underline;
+}
+
+.phone-contact-number:focus-visible {
+    outline: 2px solid var(--theme, #b1593f);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.info-card.phone-card .icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
 @media (max-width: 576px) {
     .contact-submit-box {
         width: calc(100% - 32px);

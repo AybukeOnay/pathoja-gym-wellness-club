@@ -1,11 +1,14 @@
 ﻿@model PathojaPilatesProject.Models.Home.HomePopupEventVM
 
-@{
-    ViewData["Title"] = "Pathoja Pilates";
-    Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
+@{ 
     ViewData["Title"] = "Pathoja GYM & Wellness Club | Ankara Pilates, Fitness ve Wellness";
     ViewData["MetaDescription"] = "Pathoja GYM & Wellness Club; Ankara İncek ve Alacaatlı şubelerinde pilates, fitness, hamile pilatesi, hyrox, padel ve wellness hizmetleri sunar.";
     ViewData["CanonicalUrl"] = "https://pathoja.com/";
+
+    Layout = "~/Views/Shared/_MainWebSiteLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/WebSite/App/PathojaApp.css" asp-append-version="true" />
 }
 
 @section HeroSection {
@@ -18,6 +21,10 @@
 
 @section Service {
     @await Html.PartialAsync("PartialService")
+}
+
+@section PathojaAppPromo {
+    @await Html.PartialAsync("PartialPathojaAppPromo")
 }
 
 @section Testimonial {

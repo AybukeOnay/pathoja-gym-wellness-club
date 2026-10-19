@@ -1,0 +1,153 @@
+﻿@model PathojaPilatesProject.Models.Admin.ProductPrice.ProductPriceListVM
+
+@{
+    ViewData["Title"] = "Paket Fiyatları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var culture =System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var turkeyTimeZone =TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    var now = DateTime.UtcNow;
+    string FormatDate(DateTime? value)
+    {
+        if (!value.HasValue)
+            return "—";
+
+        var utc = DateTime.SpecifyKind(value.Value,DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, turkeyTimeZone).ToString("dd.MM.yyyy HH:mm:ss");
+    }
+
+    string PriceStatus(BusinessLayer.DTOs.ProductPrice.Admin.ProductPriceListDto price)
+    {
+        if (!price.Active)
+            return price.StartDate > now ? "İptal" : "Pasif";
+
+        if (price.StartDate > now)
+            return "Planlandı";
+
+        if (price.EndDate.HasValue && price.EndDate.Value <= now)
+            return "Süresi doldu";
+
+        return "Geçerli";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/ProductPrice/product-price-list-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin/ProductPrice/product-price-create-panel.css" asp-append-version="true" />
+}
+
+<section class="product-price-page" aria-labelledby="product-price-title">
+    <header class="product-price-heading">
+        <div>
+            <p class="product-price-category">@Model.Prices.CategoryName</p>
+            <h1 id="product-price-title">@Model.Prices.ProductName</h1>
+            <p>Güncel ve geçmiş dönem fiyatları</p>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="product-price-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Paketlere dön</a>
+    </header>
+
+    @if (!Model.Prices.CanDefinePrice)
+    {
+        <p class="product-price-notice">
+            Yeni fiyat tanımlamak için paket ve kategorisi aktif olmalı,
+            kategori alt kategori içermemeli ve pakette aktif bir ders
+            seçeneği bulunmalıdır.
+        </p>
+    }
+
+    @if (Model.Prices.Items.Count == 0)
+    {
+        <div class="product-price-empty">
+            Bu pakete henüz fiyat tanımlanmamış.
+        </div>
+    }
+    else
+    {
+        <div class="product-price-table-wrapper" role="region" aria-label="Paket fiyatları" tabindex="0">
+            <table class="product-price-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ders seçeneği</th>
+                        <th scope="col">Şube</th>
+                        <th scope="col">Eğitmen</th>
+                        <th scope="col">Normal fiyat</th>
+                        <th scope="col">Satış fiyatı</th>
+                        <th scope="col">Kampanya</th>
+                        <th scope="col">Geçerlilik başlangıcı</th>
+                        <th scope="col">Geçerlilik bitişi</th>
+                        <th scope="col">Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var price in Model.Prices.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (price.ProductFeatureId.HasValue)
+                                {
+                                    <strong>
+                                        @(price.TotalLessonCount?.ToString() ?? "—") ders
+                                    </strong>
+
+                                    <small class="product-price-note">
+                                        @(price.LessonDurationMinutes.HasValue ? $"{price.LessonDurationMinutes} dk" : "Süre belirtilmemiş")
+                                        ·
+                                        @(price.IsCancellable.HasValue ? (price.IsCancellable.Value ? "İptal hakkı var" : "İptal hakkı yok") : "İptal hakkı belirtilmemiş")
+                                    </small>
+                                }
+                                else
+                                {
+                                    <span>Ders seçeneği eşleştirilmemiş</span>
+                                }
+                            </td>
+                            <td>@price.BranchName</td>
+                            <td>@(price.TeacherName ?? "Genel tarife")</td>
+                            <td class="product-price-amount">
+                                @price.Price.ToString("N2", culture)
+                                @price.CurrencyCode
+                            </td>
+                            <td class="product-price-amount">
+                                @price.NetPrice.ToString("N2", culture)
+                                @price.CurrencyCode
+                            </td>
+                            <td>@(price.CampaignName ?? "—")</td>
+                            <td class="product-price-date">@FormatDate(price.StartDate)</td>
+                            <td class="product-price-date">@(price.EndDate.HasValue ? FormatDate(price.EndDate) : "Bitiş belirlenmedi")</td>
+                            <td>
+                                <span class="product-price-status @(price.Active ? "is-active" : "")">
+                                    @PriceStatus(price)
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+    <div class="price-page-actions">
+        @if (Model.Prices.CanDefinePrice)
+        {
+            <button type="button" id="new-price-button" class="price-panel-button price-panel-primary" data-url="@Url.Action("AddPrice", "ProductPrice", new { productId = Model.Prices.ProductId })">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Yeni Fiyat
+            </button>
+        }
+    </div>
+</section>
+<dialog id="createPricePanel" class="admin-sidepanel" aria-labelledby="create-price-title">
+    <header class="admin-sidepanel-header">
+        <h2 id="create-price-title">Yeni Fiyat</h2>
+        <button type="button" class="admin-sidepanel-close" data-price-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="createPricePanelBody" class="admin-sidepanel-body"></div>
+</dialog>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/ProductPrice/product-price-create-panel.js" asp-append-version="true"></script>
+}

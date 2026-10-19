@@ -1,0 +1,209 @@
+:is(#createProductPanel, #updateProductPanel) {
+    width: min(760px, 100%);
+}
+
+.product-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.product-create-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.product-create-field label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.product-create-field input,
+.product-create-field select,
+.product-create-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d8dde4;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.product-create-field input,
+.product-create-field select {
+    height: 42px;
+}
+
+.product-create-field :is(input, select, textarea):focus {
+    border-color: var(--admin-accent);
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+.product-feature-heading {
+    margin-bottom: 16px;
+}
+
+.product-feature-heading h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.product-feature-heading p {
+    margin: 0;
+    color: #687384;
+    font-size: 13px;
+}
+
+.product-feature-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 36px;
+    align-items: start;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafbfc;
+}
+
+.product-feature-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 42px;
+    margin-top: 29px;
+    border: 1px solid #e8c5b7;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-accent);
+    cursor: pointer;
+}
+
+.product-feature-remove:hover:not(:disabled) {
+    background: #f8ece6;
+}
+
+.product-feature-remove:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.product-feature-remove:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+.product-create-error {
+    color: var(--admin-accent);
+    font-size: 13px;
+}
+
+.product-create-error:empty {
+    display: none;
+}
+
+.product-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+:is(#createProductPanel, #updateProductPanel) 
+.select2-container {
+    min-width: 0;
+}
+
+:is(#createProductPanel, #updateProductPanel)
+.select2-container--default
+.select2-selection--single {
+    height: 42px;
+    border: 1px solid #d8dde4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+:is(#createProductPanel, #updateProductPanel)
+.select2-container--default
+.select2-selection--single .select2-selection__rendered {
+    padding-left: 12px;
+    line-height: 40px;
+    color: inherit;
+}
+
+:is(#createProductPanel, #updateProductPanel)
+.select2-container--default
+.select2-selection--single .select2-selection__arrow {
+    height: 40px;
+}
+
+:is(#createProductPanel, #updateProductPanel) 
+.select2-dropdown {
+    border-color: #e8c5b7;
+}
+
+:is(#createProductPanel, #updateProductPanel) 
+.select2-container--default
+.select2-results__option[aria-selected="true"] {
+    background: #f8ece6;
+    color: var(--admin-accent);
+}
+
+
+:is(#createProductPanel, #updateProductPanel) 
+.select2-container--default
+.select2-results__option--highlighted[aria-selected] {
+    background: var(--admin-accent);
+    color: #fff;
+}
+
+:is(#createProductPanel, #updateProductPanel) 
+.select2-container--open
+.select2-selection--single,
+:is(#createProductPanel, #updateProductPanel) 
+.select2-selection--single:focus {
+    border-color: var(--admin-accent);
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+
+.product-update-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-update-status input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--admin-accent);
+}
+
+.product-update-status label {
+    margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .product-row-group:not(.is-current):hover {
+        background: #fcf6f3;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .product-feature-row {
+        grid-template-columns: 1fr;
+    }
+
+    .product-feature-remove {
+        margin-top: 0;
+        justify-self: end;
+    }
+}

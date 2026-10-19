@@ -381,10 +381,31 @@ namespace DataAccessLayer.Migrations
                     b.Property<bool>("Active")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Image")
                         .HasColumnType("text");
 
-                    b.Property<int>("UserId")
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Mail")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -658,13 +679,16 @@ namespace DataAccessLayer.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
 
+                    b.Property<int?>("ProductFeatureId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("ProductOptionId")
+                    b.Property<int?>("ProductOptionId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TeacherId")
+                    b.Property<int?>("TeacherId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -674,6 +698,8 @@ namespace DataAccessLayer.Migrations
                     b.HasIndex("CampaignId");
 
                     b.HasIndex("CurrencyId");
+
+                    b.HasIndex("ProductFeatureId");
 
                     b.HasIndex("ProductId");
 
@@ -1080,9 +1106,7 @@ namespace DataAccessLayer.Migrations
                 {
                     b.HasOne("EntityLayer.Concrete.User", "User")
                         .WithOne("Member")
-                        .HasForeignKey("EntityLayer.Concrete.Member", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EntityLayer.Concrete.Member", "UserId");
 
                     b.Navigation("User");
                 });
@@ -1229,6 +1253,11 @@ namespace DataAccessLayer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EntityLayer.Concrete.ProductFeature", "ProductFeature")
+                        .WithMany("ProductPrices")
+                        .HasForeignKey("ProductFeatureId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("EntityLayer.Concrete.Product", "Product")
                         .WithMany("ProductPrices")
                         .HasForeignKey("ProductId")
@@ -1237,15 +1266,11 @@ namespace DataAccessLayer.Migrations
 
                     b.HasOne("EntityLayer.Concrete.ProductOption", "ProductOption")
                         .WithMany()
-                        .HasForeignKey("ProductOptionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ProductOptionId");
 
                     b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
                         .WithMany()
-                        .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TeacherId");
 
                     b.Navigation("Branch");
 
@@ -1254,6 +1279,8 @@ namespace DataAccessLayer.Migrations
                     b.Navigation("Currency");
 
                     b.Navigation("Product");
+
+                    b.Navigation("ProductFeature");
 
                     b.Navigation("ProductOption");
 
@@ -1482,6 +1509,11 @@ namespace DataAccessLayer.Migrations
                     b.Navigation("Product_L");
 
                     b.Navigation("SubProducts");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.ProductFeature", b =>
+                {
+                    b.Navigation("ProductPrices");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.Skill", b =>

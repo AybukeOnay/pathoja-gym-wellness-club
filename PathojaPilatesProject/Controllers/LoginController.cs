@@ -59,7 +59,7 @@ namespace PathojaPilatesProject.Controllers
         {
             return View();
         }
-
+        
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]

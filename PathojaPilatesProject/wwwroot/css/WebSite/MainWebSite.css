@@ -14,7 +14,6 @@
     flex: 1;
 }
 
-/* === NAVBAR GENEL === */
 .main-navbar {
     background-color: #b1593f;
     padding-top: 12px;
@@ -46,7 +45,6 @@
     justify-content: flex-end;
 }
 
-/* Brand LOGO*/
 .brand-logo {
     height: 55px;
     width: auto;
@@ -167,13 +165,19 @@
         width: 100%;
     }
 
-    .main-navbar .navbar-collapse {
+/*    .main-navbar .navbar-collapse {
         margin-top: 4px;
         padding: 14px 16px;
         background: rgba(255, 255, 255, 0.09);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 18px;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10);
+    }*/
+
+    .main-navbar .navbar-collapse {
+        max-height: calc(100vh - 75px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .main-nav {
@@ -236,7 +240,6 @@
     height: 40px;
 }
 
-/* === ANA MENÜ LİNKLERİ === */
 
 .main-nav {
     display: flex;
@@ -289,8 +292,6 @@
     transform: scaleX(1);
     height: 2px;
 }
-
-/* === HİZMETLERİMİZ DROPDOWN === */
 
 .nav-item-services {
     position: relative;
@@ -444,7 +445,6 @@
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
-/* === USER DROPDOWN / GİRİŞ YAP - ÜYE OL === */
 
 .nav-item-user {
     position: relative;
@@ -533,7 +533,6 @@
 }
 
 
-/* ======== HERO SECTION ===========*/
 .hero-section {
     position: relative;
     overflow: hidden;
@@ -834,7 +833,6 @@
     }
 }
 
-/*SERVICES SECTION*/
 
 .services-head {
     max-width: 640px;
@@ -851,8 +849,8 @@
     font-size: 0.875rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #d96a3a;
-    font-weight: 600;
+    color: #b1593f;
+    font-weight: 700;
     margin-bottom: 0.5rem;
 }
 
@@ -1069,8 +1067,6 @@
     }
 }
 
-/****** FOOTER*******/
-
 .footer-main-row {
     align-items: flex-start;
     row-gap: 28px;
@@ -1078,6 +1074,26 @@
 
 .footer-main-row > .col {
     min-width: 0;
+}
+
+@media (min-width: 992px) {
+    .footer-main-row {
+        display: grid;
+        grid-template-columns: 1.25fr 
+        0.75fr 
+        0.85fr
+        1.35fr 
+        1fr; 
+        column-gap: 28px;
+        align-items: start;
+    }
+
+    .footer-main-row > .col {
+        width: auto;
+        max-width: none;
+        padding-left: 0;
+        padding-right: 0;
+    }
 }
 
 .footer {
@@ -1179,7 +1195,7 @@
     border-top: 1px solid rgba(255,255,255,0.2);
     padding-top: 10px;
     font-size: 14px;
-    color: #eee;
+    color: #fff;
 }
 
 .footer-branch {
@@ -1258,9 +1274,9 @@
 }
 
 .footer-legal-links a {
-    color: rgba(255,255,255,0.8);
+    color: #fff;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 14px;
     transition: color 0.3s;
 }
 
@@ -1460,14 +1476,15 @@
 }
 
 
-/***** WHY US SECTİON *****/
 .whyus-section,
 .services-section,
 .testimonials-section,
+.pathoja-app-section,
 .content {
     background: #fcfbfa;
     position: relative;
     isolation: isolate;
+    /*padding: 70px 0;*/
 }
 
 .whyus-title {
@@ -1699,9 +1716,6 @@
 
 }
 
-/*======= ÜYE YORUMLARI - TESTIMONIALS =======*/
-
-
 .testimonials-section {
     padding-top: 3rem;
     padding-bottom: 5rem;
@@ -1720,8 +1734,8 @@
     font-size: 0.85rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #d96a3a;
-    font-weight: 600;
+    color: #b1593f;
+    font-weight: 700;
     margin-bottom: 0.4rem;
 }
 
@@ -1732,7 +1746,7 @@
 }
 
 .testimonials-sub {
-    color: #6b6b6b;
+    color: #333;
     font-size: 0.97rem;
 }
 

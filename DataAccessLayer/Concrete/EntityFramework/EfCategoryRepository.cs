@@ -37,6 +37,11 @@ namespace DataAccessLayer.Concrete.EntityFramework
                .ToListAsync();
         }
 
+        public async Task<bool> HasSubCategoriesAsync(int categoryId)
+        {
+            return await _context.Category.AnyAsync(c => c.ParentCategoryId == categoryId);
+        }
+
         public IQueryable<Category> QueryForCategoryCards()
         {
             return _context.Category

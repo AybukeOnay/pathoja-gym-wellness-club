@@ -10,5 +10,7 @@ namespace DataAccessLayer.Abstract
     public interface IProductDal : IGenericDal<Product>
     {
         Task<List<Product>> GetProductsForCategoryWithLangAsync(int categoryId, int languageId);
+        Task<(List<Product> items, int totalCount, int pageNumber)> GetAdminProductsPageAsync(int? categoryId, bool? active, int pageNumber, int pageSize);
+        Task<Product?> GetProductForUpdateAsync(int id);
     }
 }

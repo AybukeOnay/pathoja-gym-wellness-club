@@ -1,0 +1,10 @@
+﻿User-agent: *
+Allow: /
+Disallow: /Login/
+Disallow: /Profile/
+Disallow: /Admin/
+Disallow: /Error/
+Disallow: /Teacher/AddTeacher
+Disallow: /Teacher/Index
+
+Sitemap: https://pathoja.com/sitemap.xml

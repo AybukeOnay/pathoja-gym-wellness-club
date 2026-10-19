@@ -1,0 +1,167 @@
+﻿@model PathojaPilatesProject.Models.Admin.Campaign.CampaignListVM
+
+@{
+    ViewData["Title"] = "Kampanyalar";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var turkeyTimeZone =TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+    string FormatDate(DateTime? value)
+    {
+        if (!value.HasValue)
+            return "Bitiş belirlenmedi";
+
+        var utc = DateTime.SpecifyKind(value.Value, DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, turkeyTimeZone).ToString("dd.MM.yyyy HH:mm");
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/Campaign/campaign-page.css" asp-append-version="true" />
+}
+
+<section class="campaign-page" aria-labelledby="campaign-title">
+    <header class="campaign-heading">
+        <h1 id="campaign-title">Kampanyalar</h1>
+        <p>Paket fiyatlarında kullanacağınız indirimleri yönetin.</p>
+    </header>
+
+    <form asp-controller="Campaign" asp-action="Index" method="get" id="campaign-filter-form" class="campaign-filters" autocomplete="off">
+        <div class="campaign-filter-heading">
+            <h2>Kampanyaları Filtrele</h2>
+        </div>
+        <div class="campaign-filter-fields">
+            <div class="campaign-field">
+                <label asp-for="Search">Kampanya adı</label>
+                <input asp-for="Search" maxlength="100" placeholder="Kampanya ara…" autocomplete="off" />
+            </div>
+            <div class="campaign-field">
+                <label asp-for="Status">Durum</label>
+                <select asp-for="Status" data-campaign-filter-select>
+                    <option value="all">Tümü</option>
+                    <option value="current">Devam edenler</option>
+                    <option value="scheduled">Planlananlar</option>
+                    <option value="expired">Süresi dolanlar</option>
+                    <option value="inactive">Pasifler</option>
+                </select>
+            </div>
+            <div class="campaign-filter-actions">
+                <button type="submit" class="campaign-button campaign-button-primary">Sorgula</button>
+                <a asp-controller="Campaign" asp-action="Index" class="campaign-button">Temizle</a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="campaign-empty">
+            Seçilen koşullara uygun kampanya bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="campaign-table-wrapper" role="region" aria-label="Kampanya listesi" tabindex="0">
+            <table class="campaign-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Kampanya adı</th>
+                        <th scope="col">İndirim</th>
+                        <th scope="col">Para birimi</th>
+                        <th scope="col">Başlangıç</th>
+                        <th scope="col">Bitiş</th>
+                        <th scope="col">Durum</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var campaign in Model.Items)
+                    {
+                        <tr class="campaign-row" data-campaign-id="@campaign.Id" data-campaign-active="@campaign.Active.ToString().ToLowerInvariant()">
+                            <th scope="row">
+                                <button type="button" class="campaign-row-trigger" aria-pressed="false">@campaign.Name</button>
+
+                                @if (!string.IsNullOrWhiteSpace(campaign.Details))
+                                {
+                                    <small class="campaign-note">@campaign.Details</small>
+                                }
+                            </th>
+                            <td>
+                                @if (campaign.DiscountType == "percentage")
+                                {
+                                    <strong>
+                                        %@campaign.DiscountValue?.ToString("0.##", culture)
+                                    </strong>
+                                    <small class="campaign-note">Yüzde indirim</small>
+                                }
+                                else if (campaign.DiscountType == "amount")
+                                {
+                                    <strong>
+                                        @campaign.DiscountValue?.ToString("N2", culture)
+                                        @campaign.CurrencyCode
+                                    </strong>
+                                    <small class="campaign-note">Sabit indirim</small>
+                                }
+                                else
+                                {
+                                    <span>Tanımı kontrol edin</span>
+                                }
+                            </td>
+                            <td>
+                                @campaign.CurrencyCode
+
+                                @if (!campaign.CurrencyActive)
+                                {
+                                    <small class="campaign-note">Para birimi pasif</small>
+                                }
+                            </td>
+                            <td class="campaign-date">@FormatDate(campaign.StartTime)</td>
+                            <td class="campaign-date">@FormatDate(campaign.EndTime)</td>
+                            <td>
+                                <span class="campaign-status @(campaign.Active ? "is-active" : "")">
+                                    @campaign.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+
+    <div class="campaign-actions">
+        <button type="button" id="new-campaign-button" class="campaign-button campaign-button-primary" data-url="@Url.Action("AddCampaign", "Campaign")">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Yeni Kampanya
+        </button>
+        <button type="button" id="campaign-deactivate-button" class="campaign-button" disabled>
+            <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+            Pasife Al
+        </button>
+    </div>
+    <form id="campaign-deactivate-form" asp-controller="Campaign" asp-action="DeactivateCampaign" method="post" asp-antiforgery="true" hidden>
+        <input type="hidden" name="id" id="campaign-deactivate-id" />
+        <input type="hidden" name="search" value="@Model.Search" />
+        <input type="hidden" name="status" value="@Model.Status" />
+        <input type="hidden" name="page" value="@Model.Pagination.PageNumber" />
+    </form>
+</section>
+
+<dialog id="campaignPanel" class="admin-sidepanel" aria-labelledby="campaign-panel-title">
+    <header class="admin-sidepanel-header">
+        <h2 id="campaign-panel-title">Yeni Kampanya</h2>
+        <button type="button" class="admin-sidepanel-close" data-campaign-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="campaignPanelBody" class="admin-sidepanel-body"></div>
+</dialog>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/Campaign/campaign-list-page.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Campaign/campaign-create-panel.js" asp-append-version="true"></script>
+}

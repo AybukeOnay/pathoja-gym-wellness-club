@@ -13,8 +13,8 @@
         "reformer" => "Reformer Pilates",
         "hamile" => "Hamile Pilatesi",
         "fitness" => "Fitness",
+        "bootcamp" => "Bootcamp",
         "hyrox" => "Hyrox",
-        "crossfit" => "Crossfit",
         "dans" => "Dans Dersleri",
         "yoga" => "Yoga",
         _ => "Hizmetlerimiz"
@@ -26,7 +26,7 @@
             "Hizmetlerimiz | Pathoja GYM & Wellness Club Ankara";
 
         ViewData["MetaDescription"] =
-            "Pathoja GYM & Wellness Club hizmetlerini keşfedin. Pilates, fitness, hyrox, crossfit, padel, yoga ve stüdyo derslerimiz Ankara şubelerimizde sizi bekliyor.";
+            "Pathoja GYM & Wellness Club hizmetlerini keşfedin. Pilates, fitness, hyrox, padel, yoga ve stüdyo derslerimiz Ankara şubelerimizde sizi bekliyor.";
 
         ViewData["CanonicalUrl"] =
             "https://pathoja.com/hizmetler";
@@ -235,8 +235,15 @@
                     </div>
                     <div class="card-body">
                         <h2 class="card-title">@svc.Title</h2>
+                        @if (svc.BranchNames != null && svc.BranchNames.Any())
+                        {
+                            <div class="card-branches">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>@string.Join(" • ", svc.BranchNames)</span>
+                            </div>
+                        }
                         <p class="card-desc">@svc.Description</p>
-                        <a href="#" class="btn-brand btn-pkg-detail" data-service-id="@svc.Id" data-service-title="@svc.Title">Detay & Randevu</a>
+                        <a href="#" class="btn-brand btn-pkg-detail" data-service-id="@svc.Id" data-service-title="@svc.Title">Detaylı Bilgi</a>
                     </div>
                 </article>
             }
@@ -253,11 +260,11 @@
         "pilates" => "Pilates",
         "hamile" => "Hamile",
         "reformer" => "Reformer",
-        "crossfit" => "Crossfit",
         "dans" => "Dans",
         "fitness" => "Fitness",
         "hyrox" => "Hyrox",
         "padel" => "Padel",
+        "bootcamp" => "Bootcamp",
         "yoga" => "Yoga",
         _ => "Hizmet"
     };

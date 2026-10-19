@@ -9,5 +9,7 @@ namespace DataAccessLayer.Abstract
 {
     public interface IMemberDal : IGenericDal<Member>
     {
+        Task<(List<Member> items, int totalCount, int pageNumber)> GetPageAsync(string? search, bool? active, int pageNumber, int pageSize);
+        Task<List<Member>> GetMembersForExportAsync(string? search,bool? active);
     }
 }

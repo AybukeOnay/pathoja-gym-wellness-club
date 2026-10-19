@@ -42,6 +42,17 @@
 
     <link rel="stylesheet" href="~/css/toast.css" />
     <link href="~/css/WebSite/MainWebSite.css" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TJD9FFBDH9"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'G-TJD9FFBDH9');
+    </script>
 
     @RenderSection("Styles", required: false)
 </head>
@@ -58,6 +69,8 @@
         @RenderSection("WhyUs", required: false)
 
         @RenderSection("Service", required: false)
+
+        @RenderSection("PathojaAppPromo", required: false)
 
         @RenderSection("Testimonial", required: false)
 

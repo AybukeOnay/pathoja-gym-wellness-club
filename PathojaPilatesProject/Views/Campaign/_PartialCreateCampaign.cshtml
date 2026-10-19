@@ -1,0 +1,80 @@
+﻿@model PathojaPilatesProject.Models.Admin.Campaign.CampaignCreateVM
+
+<form asp-controller="Campaign" asp-action="AddCampaign" method="post" id="createCampaignForm" class="campaign-create-form" asp-antiforgery="true" novalidate>
+    <div asp-validation-summary="ModelOnly" class="campaign-error"></div>
+    <div class="campaign-field">
+        <label asp-for="Campaign.Name">
+            Kampanya adı <span class="campaign-required">*</span>
+        </label>
+        <input asp-for="Campaign.Name" maxlength="100" autocomplete="off" placeholder="Örn. Sonbahar Kampanyası" />
+        <span asp-validation-for="Campaign.Name" class="campaign-error"></span>
+    </div>
+    <div class="campaign-create-grid">
+        <div class="campaign-field">
+            <label asp-for="Campaign.DiscountType">
+                İndirim türü <span class="campaign-required">*</span>
+            </label>
+            <select asp-for="Campaign.DiscountType" data-campaign-select>
+                <option value="percentage">Yüzde indirim</option>
+                <option value="amount">Sabit tutarda indirim</option>
+            </select>
+            <span asp-validation-for="Campaign.DiscountType" class="campaign-error"></span>
+        </div>
+        <div class="campaign-field">
+            <label asp-for="Campaign.CurrencyId">
+                Para birimi <span class="campaign-required">*</span>
+            </label>
+            <select asp-for="Campaign.CurrencyId" asp-items="Model.Currencies" data-campaign-select>
+                <option value="">Seçiniz</option>
+            </select>
+            <span asp-validation-for="Campaign.CurrencyId" class="campaign-error"></span>
+        </div>
+    </div>
+    <div class="campaign-field">
+        <label asp-for="Campaign.DiscountValue">
+            <span data-discount-label>İndirim yüzdesi</span>
+            <span class="campaign-required">*</span>
+        </label>
+        <div class="campaign-value-input">
+            <input asp-for="Campaign.DiscountValue" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 10" />
+            <span data-discount-unit aria-hidden="true">%</span>
+        </div>
+        <small data-discount-help>
+            %10 indirim için 10 giriniz.
+        </small>
+        <span asp-validation-for="Campaign.DiscountValue" class="campaign-error"></span>
+    </div>
+    <div class="campaign-create-grid">
+        <div class="campaign-field">
+            <label asp-for="Campaign.StartTime">Başlangıç <span class="campaign-required">*</span></label>
+            <input asp-for="Campaign.StartTime" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" step="60" />
+            <span asp-validation-for="Campaign.StartTime" class="campaign-error"></span>
+        </div>
+        <div class="campaign-field">
+            <label asp-for="Campaign.EndTime">Bitiş — isteğe bağlı</label>
+            <input asp-for="Campaign.EndTime" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" step="60" />
+            <span asp-validation-for="Campaign.EndTime" class="campaign-error"></span>
+        </div>
+    </div>
+    <p class="campaign-time-note">
+        Tarih ve saatler Türkiye saatine göredir.
+        Bitiş boş bırakılırsa kampanya süresiz tanımlanır.
+    </p>
+    <div class="campaign-field">
+        <label asp-for="Campaign.Details">Açıklama — isteğe bağlı</label>
+        <textarea asp-for="Campaign.Details" rows="3" maxlength="500" placeholder="Kampanyayla ilgili kısa açıklama"></textarea>
+        <span asp-validation-for="Campaign.Details" class="campaign-error"></span>
+    </div>
+    <label class="campaign-checkbox">
+        <input asp-for="Campaign.Active" />
+        Kampanya aktif olsun
+    </label>
+    <div class="campaign-info">
+        Kampanya, paket fiyatı tanımlarken seçilir.
+        Oluşturmak tek başına mevcut paket fiyatlarını değiştirmez.
+    </div>
+    <div class="campaign-form-actions">
+        <button type="button" class="campaign-button" data-campaign-close>Vazgeç</button>
+        <button type="submit" class="campaign-button campaign-button-primary">Kaydet</button>
+    </div>
+</form>

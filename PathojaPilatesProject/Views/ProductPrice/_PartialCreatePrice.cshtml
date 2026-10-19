@@ -1,0 +1,81 @@
+﻿@model PathojaPilatesProject.Models.Admin.ProductPrice.ProductPriceCreateVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Globalization
+
+@{
+    var features = new SelectList(Model.Options.Features, "Id", "Text");
+    var branches = new SelectList(Model.Options.Branches, "Id", "Text");
+    var currencies = new SelectList(Model.Options.Currencies, "Id", "Text");
+}
+
+<form asp-controller="ProductPrice" asp-action="AddPrice" method="post" id="createPriceForm" class="price-create-form" asp-antiforgery="true" novalidate>
+    <input asp-for="Price.ProductId" type="hidden" />
+    <div class="price-create-context">
+        <span>@Model.Options.CategoryName</span>
+        <strong>@Model.Options.ProductName</strong>
+    </div>
+    <div asp-validation-summary="ModelOnly" class="price-create-error"></div>
+    <div class="price-create-field">
+        <label asp-for="Price.ProductFeatureId">Ders seçeneği <span class="price-required">*</span></label>
+        <select asp-for="Price.ProductFeatureId" asp-items="features" data-price-select>
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="Price.ProductFeatureId" class="price-create-error"></span>
+    </div>
+    <div class="price-create-grid">
+        <div class="price-create-field">
+            <label asp-for="Price.BranchId">Şube <span class="price-required">*</span></label>
+            <select asp-for="Price.BranchId" asp-items="branches" data-price-select>
+                <option value="">Seçiniz</option>
+            </select>
+            <span asp-validation-for="Price.BranchId"  class="price-create-error"></span>
+        </div>
+        <div class="price-create-field">
+            <label asp-for="Price.CurrencyId">Para birimi <span class="price-required">*</span></label>
+            <select asp-for="Price.CurrencyId" asp-items="currencies" data-price-select>
+                <option value="">Seçiniz</option>
+            </select>
+            <span asp-validation-for="Price.CurrencyId" class="price-create-error"></span>
+        </div>
+    </div>
+
+    <div class="price-create-field">
+        <label asp-for="Price.Price"> Normal fiyat <span class="price-required">*</span></label>
+        <input asp-for="Price.Price" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 8000,50" />
+        <span asp-validation-for="Price.Price" class="price-create-error"></span>
+        <small>Tutarı binlik ayırıcı kullanmadan giriniz.</small>
+    </div>
+
+    <div class="price-create-field">
+        <label asp-for="Price.CampaignId">Kampanya — isteğe bağlı</label>
+        <select asp-for="Price.CampaignId" data-price-select>
+            <option value="">Kampanya yok</option>
+            @foreach (var campaign in Model.Options.Campaigns)
+            {
+                <option value="@campaign.Id" data-currency-id="@campaign.CurrencyId" data-percentage="@campaign.DiscountPercentage?.ToString(CultureInfo.InvariantCulture)" data-amount="@campaign.DiscountAmount?.ToString(CultureInfo.InvariantCulture)">
+                    @campaign.Name
+                </option>
+            }
+        </select>
+        <span asp-validation-for="Price.CampaignId" class="price-create-error"></span>
+    </div>
+    <div class="price-create-preview">
+        <span>Satış fiyatı önizlemesi</span>
+        <strong data-price-preview>—</strong>
+        <small data-price-discount>Kesin tutar kaydedilirken hesaplanır.</small>
+    </div>
+    <div class="price-create-info">
+        Yeni fiyat kaydedildiği anda geçerli olur.
+        Aynı tarifenin önceki fiyatı kapatılır; geçmiş kayıt korunur.
+        Bitiş tarihli kampanya seçilirse kampanya sonunda normal fiyat
+        otomatik başlayacak şekilde planlanır.
+    </div>
+    <div class="price-create-actions">
+        <button type="button" class="price-panel-button" data-price-close>
+            Vazgeç
+        </button>
+        <button type="submit" class="price-panel-button price-panel-primary">
+            Fiyatı Kaydet
+        </button>
+    </div>
+</form>

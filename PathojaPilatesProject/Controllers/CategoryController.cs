@@ -34,7 +34,7 @@ namespace PathojaPilatesProject.Controllers
         [HttpGet("/hizmetler/{cat}", Name = "HizmetDetay")]
         public async Task<IActionResult> Index(int? branchId, string cat = "all")
         {
-            const int languageId = 1;
+            const int languageId = 1; //TO-DO DİL GENERİC
 
             List<CategoryListDto> dtos;
 
@@ -105,7 +105,7 @@ namespace PathojaPilatesProject.Controllers
                 Title = d.Title,
                 Description = d.Description,
                 ImageUrl = d.ImageUrl,
-                BranchCodes = d.Branches ?? new List<string>(),
+                BranchCodes = d.Branches ?? new List<string>(), // !!!!!!! tekrar kontrol
                 IsWide = d.IsWide
             }).ToList();
 

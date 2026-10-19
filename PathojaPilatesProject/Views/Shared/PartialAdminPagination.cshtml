@@ -1,0 +1,74 @@
+﻿@model PathojaPilatesProject.Models.Admin.Common.AdminPaginationVM
+
+@{
+    var firstPage = Math.Max(1, Model.PageNumber - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+
+    string PageUrl(int number)
+    {
+        var values = new Microsoft.AspNetCore.Routing.RouteValueDictionary();
+
+        foreach (var filter in Model.Filters)
+        {
+            values[filter.Key] = filter.Value;
+        }
+
+        values["page"] = number;
+
+        return Url.Action(Model.Action, Model.Controller, values) ?? "#";
+    }
+}
+
+<div class="admin-list-bottom">
+    <p>
+        Toplam @Model.TotalCount @Model.ItemLabel
+        · @Model.FirstItem–@Model.LastItem gösteriliyor
+    </p>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="admin-pagination" aria-label="Liste sayfaları">
+            @if (Model.PageNumber > 1)
+            {
+                <a href="@PageUrl(Model.PageNumber - 1)" aria-label="Önceki sayfa">‹</a>
+            }
+
+            @if (firstPage > 1)
+            {
+                <a href="@PageUrl(1)" aria-label="Sayfa 1">1</a>
+
+                @if (firstPage > 2)
+                {
+                    <span>…</span>
+                }
+            }
+
+            @for (var number = firstPage; number <= lastPage; number++)
+            {
+                if (number == Model.PageNumber)
+                {
+                    <span class="admin-page-current" aria-current="page">@number</span>
+                }
+                else
+                {
+                    <a href="@PageUrl(number)" aria-label="Sayfa @number">@number</a>
+                }
+            }
+
+            @if (lastPage < Model.TotalPages)
+            {
+                @if (lastPage < Model.TotalPages - 1)
+                {
+                    <span>…</span>
+                }
+
+                <a href="@PageUrl(Model.TotalPages)" aria-label="Son sayfa">@Model.TotalPages</a>
+            }
+
+            @if (Model.PageNumber < Model.TotalPages)
+            {
+                <a href="@PageUrl(Model.PageNumber + 1)" aria-label="Sonraki sayfa">›</a>
+            }
+        </nav>
+    }
+</div>

@@ -1,0 +1,163 @@
+﻿@model BusinessLayer.DTOs.Member.Admin.MemberListPageDto
+
+@{
+    ViewData["Title"] = "Üyeler";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var activeValue = Model.Active?.ToString().ToLowerInvariant();
+    var firstPage = Math.Max(1, Model.PageNumber - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin/Member/member-list-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin/Member/member-edit-panel.css" asp-append-version="true" />
+}
+
+<section class="member-list" aria-labelledby="member-list-title">
+    <header class="member-list-heading">
+        <div><h1 id="member-list-title">Üyeler</h1></div>
+    </header>
+    <form class="member-list-filters" asp-controller="Member" asp-action="Index" method="get">
+        <div class="member-filter-field member-filter-search">
+            <label for="member-search">Ad veya Soyad</label>
+            <input id="member-search" name="search" type="search" value="@Model.Search" autocomplete="off" placeholder="Üye ara…" />
+        </div>
+        <div class="member-filter-field">
+            <label for="member-active">Kayıt durumu</label>
+            <select id="member-active" name="active">
+                <option value="" selected="@(Model.Active == null)">Tümü</option>
+                <option value="true" selected="@(Model.Active == true)">Aktif</option>
+                <option value="false" selected="@(Model.Active == false)">Pasif</option>
+            </select>
+        </div>
+        <div class="member-filter-actions">
+            <button class="member-filter-submit" type="submit">Sorgula</button>
+            <a class="member-filter-reset" asp-controller="Member" asp-action="Index">Temizle</a>
+        </div>
+        <a asp-controller="Member" asp-action="ExportMembers" asp-route-search="@Model.Search" asp-route-active="@activeValue" class="member-filter-export">
+            <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+            Excel’e Aktar
+        </a>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="member-list-empty">
+            <h2>@(Model.Search != null || Model.Active != null ? "Filtrelere uygun üye bulunamadı" : "Henüz üye kaydı yok")</h2>          
+        </div>
+    }
+    else
+    {
+        <div class="member-list-table-wrapper" role="region" aria-label="Üye listesi" tabindex="0">
+            <table class="member-list-table">
+                <caption class="sr-only">Üyelerin iletişim bilgileri ve kayıt durumları</caption>
+                <thead><tr><th scope="col">Ad Soyad</th><th scope="col">Telefon</th><th scope="col">E-posta</th><th scope="col">Kayıt Durumu</th></tr></thead>
+                <tbody>
+                    @foreach (var member in Model.Items)
+                    {
+                        <tr class="member-row" data-member-id="@member.Id" data-member-name="@member.Name @member.LastName" data-member-active="@member.Active.ToString().ToLowerInvariant()">
+                            <th scope="row">                               
+                                <button type="button" class="member-row-trigger" aria-pressed="false"> @member.Name @member.LastName</button>
+                            </th>
+                            <td>@(string.IsNullOrWhiteSpace(member.PhoneNumber) ? "—" : member.PhoneNumber)</td>
+                            <td>@(string.IsNullOrWhiteSpace(member.Mail) ? "—" : member.Mail)</td>
+                            <td>
+                                <span class="member-status @(member.Active ? "member-status-active" : "member-status-inactive")">
+                                    @(member.Active ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="member-list-bottom">
+            <p>Toplam @Model.TotalCount üye · @Model.FirstItem–@Model.LastItem gösteriliyor</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="member-pagination" aria-label="Üye listesi sayfaları">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@(Model.PageNumber - 1)" aria-label="Önceki sayfa">‹</a>
+                    }
+                    @if (firstPage > 1)
+                    {
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="1" aria-label="Sayfa 1">1</a>
+                        @if (firstPage > 2)
+                        {
+                            <span class="member-page-gap">…</span>
+                        }
+                    }
+                    @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                    {
+                        if (pageNumber == Model.PageNumber)
+                        {
+                            <span class="member-page-current" aria-current="page" aria-label="Sayfa @pageNumber">@pageNumber</span>
+                        }
+                        else
+                        {
+                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@pageNumber" aria-label="Sayfa @pageNumber">@pageNumber</a>
+                        }
+                    }
+                    @if (lastPage < Model.TotalPages)
+                    {
+                        @if (lastPage < Model.TotalPages - 1)
+                        {
+                            <span class="member-page-gap">…</span>
+                        }
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@Model.TotalPages" aria-label="Son sayfa">@Model.TotalPages</a>
+                    }
+                    @if (Model.PageNumber < Model.TotalPages)
+                    {
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@(Model.PageNumber + 1)" aria-label="Sonraki sayfa">›</a>
+                    }
+                </nav>
+            }
+        </div>
+    }
+    <div class="member-actions">
+        <div class="member-actions-start">
+            <button type="button" class="member-action-button" data-member-action="movements" disabled>
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                Hareketler
+            </button>
+        </div>
+        <div class="member-actions-end">
+            <a asp-controller="Member" asp-action="AddMember" class="member-action-button member-action-primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Yeni Üye
+            </a>
+            <button type="button" class="member-action-button" data-member-action="edit" data-edit-url="@Url.Action("EditMember", "Member")" disabled>
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Düzenle
+            </button>
+            <button type="button" class="member-action-button" data-member-action="deactivate" disabled>
+                <i class="fa-solid fa-user-slash" aria-hidden="true"></i>
+                Pasife Al
+            </button>
+        </div>
+    </div>
+    <form id="member-deactivate-form" asp-controller="Member" asp-action="DeactivateMember" method="post" asp-antiforgery="true" hidden>
+        <input type="hidden" name="id" id="member-deactivate-id" />
+        <input type="hidden" name="search" value="@Model.Search" />
+        <input type="hidden" name="active" value="@activeValue" />
+        <input type="hidden" name="page" value="@Model.PageNumber" />
+    </form>
+</section>
+
+<dialog id="editMemberPanel" class="admin-sidepanel" aria-labelledby="edit-member-title">
+    <header class="admin-sidepanel-header">
+        <h2 id="edit-member-title">Üye Bilgilerini Düzenle</h2>
+        <button type="button" class="admin-sidepanel-close" data-member-panel-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="editMemberPanelBody" class="admin-sidepanel-body"></div>
+</dialog>
+
+
+@section Scripts {
+   <script src="~/js/Admin/Member/member-list-page.js" asp-append-version="true"></script>
+   <script src="~/js/Admin/Member/member-edit-panel.js" asp-append-version="true"></script>
+}
+
+

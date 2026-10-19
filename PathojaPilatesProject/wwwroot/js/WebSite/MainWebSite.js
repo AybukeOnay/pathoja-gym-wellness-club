@@ -11,14 +11,12 @@
     let timerId = null;
     let isAnimating = false;
     const INTERVAL = 5000;
-    const FADE_DURATION = 700; // CSS transition ile uyumlu
+    const FADE_DURATION = 700;
 
     if (!slides.length || !dotsWrap) return;
 
-    // güvenlik: script tekrar çalışırsa dot birikmesin
     dotsWrap.innerHTML = "";
 
-    // dots oluştur
     slides.forEach((_, i) => {
         const d = document.createElement("button");
         d.type = "button";
@@ -67,7 +65,7 @@
     }
 
     function start() {
-        stop(); // en kritik satır: birikmeyi engeller
+        stop(); 
         timerId = setInterval(() => {
             if (!isAnimating) {
                 next();
@@ -109,14 +107,12 @@
     start();
 });
 
-// WHY US — Scroll Reveal + CountUp + Letter animation
 (function () {
     const io = new IntersectionObserver((entries) => {
         entries.forEach(e => {
             if (e.isIntersecting) {
                 e.target.classList.add('reveal-active');
 
-                // sayıları çalıştır
                 if (e.target.classList.contains('whyus-card')) {
                     const num = e.target.querySelector('.countup');
                     if (num && !num.dataset.done) {
@@ -124,17 +120,14 @@
                         num.dataset.done = "1";
                     }
                 }
-                // bir kere yeter
                 io.unobserve(e.target);
             }
         });
     }, { threshold: .2 });
 
-    // data-reveal etiketlerini bağla
     document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
     document.querySelectorAll('.whyus-card').forEach(el => io.observe(el));
 
-    // Başlığı harf harf yumuşak geçiş (büyük başlıkta .stroke kelimesi)
     const stroke = document.querySelector('.whyus-title .stroke');
     if (stroke) {
         const text = stroke.textContent.trim();
@@ -150,7 +143,6 @@
             stroke.appendChild(span);
         });
 
-        // Göründüğünde tetikle
         const ioH = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (e.isIntersecting) {
@@ -164,7 +156,6 @@
         ioH.observe(stroke);
     }
 
-    // Basit countup
     function animateCount(el, to, dur) {
         const from = 0;
         const start = performance.now();
@@ -181,7 +172,6 @@
 })();
 
 
-// SERVICES  
 (function () {
     const section = document.getElementById('services');
     if (!section) return;
@@ -189,7 +179,6 @@
     const leftItems  = Array.from(section.querySelectorAll('.services-list-left li'));
     const rightItems = Array.from(section.querySelectorAll('.services-list-right li'));
 
-    /* --- 1) IntersectionObserver: ilk giriş animasyonu --- */
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.target !== section) return;
@@ -201,12 +190,10 @@
             }
         });
     }, {
-        threshold: 0.3   // section'ın %30'u görünür olunca tetikle
+        threshold: 0.3 
     });
 
     observer.observe(section);
-
-    /* --- 2) Scroll ile sürekli sağ/sol kayma --- */
 
     function clamp(v, min, max) {
         return Math.min(max, Math.max(min, v));
@@ -216,25 +203,21 @@
         const rect = section.getBoundingClientRect();
     const vh   = window.innerHeight || document.documentElement.clientHeight;
 
-    // Section ekrandan tamamen çıktıysa hiç uğraşma
     if (rect.bottom < 0 || rect.top > vh) {
             return;
         }
 
-    // Section merkezinin ekrana göre konumu (-1 .. 1 arası)
     const center = rect.top + rect.height / 2;
     const progress = clamp((vh / 2 - center) / (vh / 2), -1, 1);
 
-        // Sol taraftakiler: soldan → merkeze
+
         leftItems.forEach((el, index) => {
-            const base = 70 + index * 10;      // her satır için biraz farklı güç
+            const base = 70 + index * 10;   
     const x = -base * (1 - Math.abs(progress)); 
-    // progress 0'a yaklaştıkça x -> 0, yukarı/aşağı giderken tekrar açılıyor
 
     el.style.transform = 'translateX(' + x + 'px)';
         });
 
-        // Sağ taraftakiler: sağdan → merkeze
         rightItems.forEach((el, index) => {
             const base = 70 + index * 10;
     const x = base * (1 - Math.abs(progress));
@@ -245,12 +228,9 @@
 
     window.addEventListener('scroll', updateSlide);
     window.addEventListener('resize', updateSlide);
-
-    // Bilerek "load" anında çağırmıyoruz ki ilk pozisyonu tarayıcı çizsin,
-    // kullanıcı 1px bile scroll yaptığında animasyon devreye girsin.
 })();
 
-//TESTIMONIALS - ÜYE YORUMLARII
+
 (function () {
     const section = document.getElementById('testimonials');
     if (!section) return;
@@ -264,7 +244,6 @@
     let index = 0;
     let autoTimer = null;
 
-    // --- Dots oluştur ---
     const dots = cards.map((_, i) => {
         const btn = document.createElement('button');
     if (i === 0) btn.classList.add('is-active');
@@ -300,14 +279,12 @@
 
     function resetAuto() {
         if (autoTimer) clearInterval(autoTimer);
-    autoTimer = setInterval(nextSlide, 6000); // 6 sn'de bir otomatik geçiş
+    autoTimer = setInterval(nextSlide, 6000); 
     }
 
-    // Ok eventleri
     if (prev) prev.addEventListener('click', () => goTo(index - 1, true));
     if (next) next.addEventListener('click', () => goTo(index + 1, true));
 
-    // Hover'da autoplay dursun, çıkınca devam etsin
     section.addEventListener('mouseenter', () => {
         if (autoTimer) clearInterval(autoTimer);
     });
@@ -316,30 +293,29 @@
         resetAuto();
     });
 
-    // Başlat
     updateUI();
     resetAuto();
 })();
 
 
-//SAYFALARDA YUKARI ÇIKMA OK BUTON İŞLEMİ
+
 (function () {
     const btn = document.getElementById('scrollTopBtn');
 if (!btn) return;
 
 function toggleScrollTop() {
-        if (window.scrollY > 250) {    // 250px aşağı inince görünsün
+        if (window.scrollY > 250) { 
     btn.classList.add('show');
         } else {
     btn.classList.remove('show');
         }
     }
 
-// scroll’da görünürlük kontrolü
+
 window.addEventListener('scroll', toggleScrollTop);
 toggleScrollTop();
 
-// tıklanınca yumuşak şekilde en üste git
+
 btn.addEventListener('click', function () {
     window.scrollTo({
         top: 0,
@@ -359,13 +335,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!navCollapse.classList.contains("show")) return;
 
         const bsCollapse =
-            bootstrap.Collapse.getInstance(navCollapse) ||
-            new bootstrap.Collapse(navCollapse, { toggle: false });
+            bootstrap.Collapse.getOrCreateInstance(navCollapse, {
+                toggle: false
+            });
 
         bsCollapse.hide();
     }
-
-    // Menü dışına tıklanınca kapat
     document.addEventListener("click", function (e) {
         if (window.innerWidth > 991.98) return;
 
@@ -377,59 +352,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    // Scroll olunca kapat
-    document.addEventListener("scroll", function () {
-        hideMobileMenu();
-    }, true);
-
-    // Menü linkine basınca kapat
-    navCollapse.querySelectorAll("a.nav-link, a.nav-link-main").forEach(link => {
-        link.addEventListener("click", function () {
-            hideMobileMenu();
+    navCollapse
+        .querySelectorAll("a.nav-link, a.nav-link-main")
+        .forEach(link => {
+            link.addEventListener("click", function () {
+                hideMobileMenu();
+            });
         });
-    });
-});
-
-
-//HOME POPUP
-document.addEventListener("DOMContentLoaded", function () {
-    const modalEl = document.getElementById("homePopupEventModal");
-
-    if (!modalEl) return;
-
-    // Modal parent stacking context içinde kalmasın diye body altına taşıyoruz
-    if (modalEl.parentElement !== document.body) {
-        document.body.appendChild(modalEl);
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const storageKey = "pathoja_home_popup_event_seen_date";
-
-    const lastSeenDate = localStorage.getItem(storageKey);
-
-    if (lastSeenDate === today) return;
-
-    const modal = new bootstrap.Modal(modalEl, {
-        backdrop: true,
-        keyboard: true,
-        focus: true
-    });
-
-    setTimeout(function () {
-        modal.show();
-    }, 300);
-
-    modalEl.addEventListener("hidden.bs.modal", function () {
-        localStorage.setItem(storageKey, today);
-
-        document.body.classList.remove("modal-open");
-        document.body.style.removeProperty("overflow");
-        document.body.style.removeProperty("padding-right");
-
-        document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
-            backdrop.remove();
-        });
-    });
 });
 
 

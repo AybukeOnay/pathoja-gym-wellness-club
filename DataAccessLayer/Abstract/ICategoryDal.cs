@@ -12,5 +12,6 @@ namespace DataAccessLayer.Abstract
         Task<List<Category>> GetCategoriesWithLanguagesAsync();
         IQueryable<Category> QueryForCategoryCards();
         Task<List<Category>> GetActiveCategoriesForNavbarAsync();
+        Task<bool> HasSubCategoriesAsync(int categoryId);
     }
 }
