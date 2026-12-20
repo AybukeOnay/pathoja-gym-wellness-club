@@ -1,0 +1,16 @@
+﻿<dialog id="lesson-reason-dialog" class="lesson-reason-dialog" aria-labelledby="lesson-reason-title">
+    <form id="lesson-reason-form" novalidate>
+        @Html.AntiForgeryToken()
+        <h2 id="lesson-reason-title">İşlem gerekçesi</h2>
+        <p>Bu işlem ve gerekçesi ders geçmişinde saklanır.</p>
+        <label for="lesson-reason-text">Açıklama <span>*</span></label>
+        <textarea id="lesson-reason-text" rows="4" maxlength="500" placeholder="İşlem gerekçesini yazınız."></textarea>
+        <small>5–500 karakter.</small>
+        <p id="lesson-reason-error" role="alert"></p>
+        <div class="lesson-reason-actions">
+            <button type="button" data-reason-close>Vazgeç</button>
+            <button type="button" data-reason-refresh hidden>Listeyi Yenile</button>
+            <button type="submit" id="lesson-reason-submit" disabled>İşlemi Tamamla</button>
+        </div>
+    </form>
+</dialog>

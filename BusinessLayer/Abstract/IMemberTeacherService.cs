@@ -1,0 +1,15 @@
+﻿using BusinessLayer.DTOs.Member.Admin;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BusinessLayer.Abstract
+{
+    public interface IMemberTeacherService
+    {
+        Task<MemberTeacherAssignmentDto?> GetAssignmentAsync(int memberId);
+        Task UpdateAssignmentAsync(MemberTeacherUpdateDto dto);
+    }
+}

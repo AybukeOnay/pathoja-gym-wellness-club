@@ -1,114 +1,138 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
-    setupTagSelect("CategoryIds", "selectedCategories");
-    setupTagSelect("BranchIds", "selectedBranches");
-    const passwordInput = document.getElementById("passwordInput");
-    const togglePassword = document.getElementById("togglePassword");
+    const form = document.getElementById("teacher-create-form");
+    if (!form) return;
 
+    const categorySelect = document.getElementById("CategoryIds");
+    const categoryCount = document.getElementById("teacher-category-count");
+    const branchCount = document.getElementById("teacher-branch-count");
+    const photoInput = document.getElementById("teacher-photo-input");
+    const photoChoose = document.getElementById("teacher-photo-choose");
+    const photoRemove = document.getElementById("teacher-photo-remove");
+    const photoPreview = document.getElementById("teacher-photo-preview");
+    const photoPlaceholder = document.getElementById("teacher-photo-placeholder");
+    const photoError = document.getElementById("teacher-photo-error");
+    const password = form.querySelector('[name="Teacher.Password"]');
+    const passwordToggle = document.getElementById("teacher-password-toggle");
+    const submit = document.getElementById("teacher-create-submit");
 
-    if (passwordInput && togglePassword) {
-        togglePassword.style.display = "none"; // Başta gizli kalmasını sağla
+    let photoUrl = null;
+    let submitting = false;
 
-        passwordInput.addEventListener("input", function () {
-            if (this.value.length > 0) {
-                togglePassword.classList.add("visible");
-                togglePassword.style.display = "block";
-            } else {
-                togglePassword.classList.remove("visible");
-                togglePassword.style.display = "none";
-            }
-        });
-
-        togglePassword.addEventListener("click", function () {
-            const isPassword = passwordInput.getAttribute("type") === "password";
-            passwordInput.setAttribute("type", isPassword ? "text" : "password");
-            togglePassword.innerHTML = isPassword
-                ? '<i class="fas fa-eye-slash"></i>'
-                : '<i class="fas fa-eye"></i>';
-        });
-    }
-});
-
-function setupTagSelect(selectId, containerId) {
-    const selectElement = document.getElementById(selectId);
-    const container = document.getElementById(containerId);
-
-    if (!selectElement || !container) {
-        console.warn(`Element bulunamadı: ${selectId} veya ${containerId}`);
-        return;
+    function updateCounts() {
+        categoryCount.textContent =categorySelect.selectedOptions.length + " branş seçildi";
+        branchCount.textContent =form.querySelectorAll('input[name="Teacher.BranchIds"]:checked').length + " şube seçildi";
     }
 
-    function updateTags() {
-        container.innerHTML = "";
-
-        Array.from(selectElement.options).forEach(option => {
-            if (option.selected) {
-                const tag = document.createElement("div");
-                tag.classList.add("tag-item");
-                tag.innerHTML = `
-                    <span>${option.text}</span>
-                    <button type="button" class="remove" aria-label="${option.text} seçimini kaldır">×</button>
-                `;
-
-                // chip içindeki X butonuna basıldığında
-                tag.querySelector(".remove").addEventListener("click", function () {
-                    option.selected = false;
-                    option.hidden = false;
-                    updateTags();
-                });
-
-                container.appendChild(tag);
-                option.hidden = true;
-            } else {
-                option.hidden = false;
-            }
-        });
-    }
-
-    // ✨ Seçim yapıldığında doğrudan updateTags çağır
-    selectElement.addEventListener("mousedown", (e) => {
-        e.preventDefault(); // tarayıcının default seç/deselect işini engelle
-        const option = e.target;
-        if (option.tagName.toLowerCase() === "option") {
-            option.selected = !option.selected; // toggle yap
-            updateTags();
-        }
-    });
-
-    // Container tıklanınca select açılabilsin
-    container.addEventListener("click", () => {
-        selectElement.focus();
-    });
-
-    // İlk yüklemede chip’leri çiz
-    updateTags();
-}
-
-function previewImage(event) {
-    const fileInput = event.target;
-    const preview = document.getElementById("preview");
-    const previewContainer = document.getElementById("preview-container");
-
-    if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            preview.src = e.target.result;
-            previewContainer.style.display = "flex"; // sadece seçim olduğunda görünsün
-            previewContainer.style.alignItems = "center";
-        }
-        reader.readAsDataURL(fileInput.files[0]);
+    if (window.jQuery?.fn.select2) {
+        window.jQuery(categorySelect)
+            .select2({
+                width: "100%",
+                placeholder: "Branş arayın veya seçin",
+                closeOnSelect: false,
+                dropdownParent: window.jQuery("#teacher-category-field"),
+                language: {
+                    noResults: function () {
+                        return "Branş bulunamadı.";
+                    },
+                    searching: function () {
+                        return "Aranıyor…";
+                    }
+                }
+            })
+            .on("change.teacherCreate", updateCounts);
     } else {
-        // Eğer seçim iptal edilirse yine gizle
-        previewContainer.style.display = "none";
+        categorySelect.addEventListener("change", updateCounts);
     }
-}
 
-function removeImage() {
-    const fileInput = document.getElementById("ImageFileInput");
-    const previewContainer = document.getElementById("preview-container");
+    form.addEventListener("change", function (event) {
+        if (event.target.name === "Teacher.BranchIds") {
+            updateCounts();
+        }
+    });
 
-    fileInput.value = "";          // input’u sıfırla
-    previewContainer.style.display = "none"; // preview ve buton kaybolsun
-}
+    function resetPhoto() {
+        if (photoUrl) {
+            URL.revokeObjectURL(photoUrl);
+            photoUrl = null;
+        }
 
+        photoPreview.removeAttribute("src");
+        photoPreview.hidden = true;
+        photoPlaceholder.hidden = false;
+        photoRemove.hidden = true;
+    }
 
+    function showPhoto() {
+        resetPhoto();
+        photoError.textContent = "";
 
+        const file = photoInput.files[0];
+        if (!file) return;
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        if (!["jpg", "jpeg", "png", "webp"].includes(extension)) {
+            photoInput.value = "";
+            photoError.textContent = "JPG, PNG veya WEBP fotoğraf seçiniz.";
+            return;
+        }
+
+        if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+            photoInput.value = "";
+            photoError.textContent = "Fotoğraf en fazla 2 MB olabilir.";
+            return;
+        }
+
+        photoUrl = URL.createObjectURL(file);
+        photoPreview.src = photoUrl;
+        photoPreview.hidden = false;
+        photoPlaceholder.hidden = true;
+        photoRemove.hidden = false;
+    }
+
+    photoChoose.addEventListener("click", function () {
+        photoInput.click();
+    });
+
+    photoInput.addEventListener("change", showPhoto);
+
+    photoRemove.addEventListener("click", function () {
+        photoInput.value = "";
+        photoError.textContent = "";
+        resetPhoto();
+    });
+
+    photoPreview.addEventListener("error", function () {
+        if (!photoInput.files.length) return;
+        photoInput.value = "";
+        resetPhoto();
+        photoError.textContent ="Fotoğraf görüntülenemedi. Başka bir dosya seçiniz.";
+    });
+
+    passwordToggle.addEventListener("click", function () {
+        const visible = password.type === "password";
+        password.type = visible ? "text" : "password";
+        passwordToggle.setAttribute("aria-pressed", String(visible));
+        passwordToggle.setAttribute("aria-label", visible ? "Şifreyi gizle" : "Şifreyi göster");
+        passwordToggle.querySelector("i").className = visible ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+    });
+
+    form.addEventListener("submit", function (event) {
+        if (submitting || form.dataset.canSave !== "true") {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+        submit.disabled = true;
+        submit.textContent = "Kaydediliyor…";
+    });
+
+    window.addEventListener("pageshow", function () {
+        submitting = false;
+        submit.disabled = form.dataset.canSave !== "true";
+        submit.textContent = "Kaydet";
+    });
+
+    updateCounts();
+});

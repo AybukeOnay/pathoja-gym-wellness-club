@@ -1,99 +1,158 @@
-﻿@using PathojaPilatesProject.Models.Teacher
-@model TeacherAddVM
+﻿@model PathojaPilatesProject.Models.Teacher.TeacherAddVM
 
 @{
-    ViewData["Title"] = "AddTeacher";
+    ViewData["Title"] = "Yeni Eğitmen";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var hasOptions = Model.CategoryList.Any() && Model.BranchList.Any();
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/Admin/Teacher/TeacherAddPage.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/Admin/Teacher/TeacherAddPage.css"
+          asp-append-version="true" />
 }
 
-<h2 class="form-title">Eğitmen Ekleme Sayfası</h2>
-<br />
-<form asp-action="AddTeacher" method="post" enctype="multipart/form-data">
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.Name" class="form-label" >Adı*</label>
-            <input asp-for="Teacher.Name" class="form-control"/>
-            <span asp-validation-for="Teacher.Name" class="text-danger"></span>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.LastName" class="form-label">Soyadı*</label>
-            <input asp-for="Teacher.LastName" class="form-control" />
-            <span asp-validation-for="Teacher.LastName" class="text-danger"></span>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.Image" class="form-label">Fotoğraf</label>
-            <input asp-for="Teacher.ImageFile" type="file" id="ImageFileInput" class="form-control" onchange="previewImage(event)" placeholder="" />
-            <div id="preview-container" class="mt-2" style="display:none;">
-                <img id="preview" src="#" alt="Seçilen Fotoğraf"
-                     style="max-height: 100px; border: 1px solid #ccc; padding: 2px; border-radius: 4px;" />
-                <button type="button" id="remove-btn" class="btn btn-sm btn-danger ms-2" onclick="removeImage()">Kaldır</button>
-            </div>
-            <span asp-validation-for="Teacher.ImageFile" class="text-danger"></span>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.PhoneNumber" class="form-label">Telefon Numarası</label>
-            <input asp-for="Teacher.PhoneNumber" class="form-control" placeholder="(+90)" />
-            <span asp-validation-for="Teacher.PhoneNumber" class="text-danger"></span>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.Mail" class="form-label">E-posta*</label>
-            <input 
-                asp-for="Teacher.Mail" 
-                class="form-control" 
-                type="email"
-                title="Geçerli bir mail adresi giriniz (örn:deneme@gmail.com)"/>
-            <span asp-validation-for="Teacher.Mail" class="text-danger"></span>
-        </div>
+<section class="teacher-create-page">
+    <header class="teacher-create-header">
+        <a asp-controller="Teacher" asp-action="Index" class="teacher-create-back" aria-label="Eğitmenler listesine dön" title="Eğitmenlere dön">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+        <h2 class="form-title">Eğitmen Ekleme Sayfası</h2>
+    </header>
 
-        <!-- Şifre -->
-@*         <div class="col-md-6 mb-3 position-relative">
-            <label asp-for="Teacher.Password" class="form-label">Şifre</label>
-            <input asp-for="Teacher.Password" class="form-control pr-5" type="password" id="passwordInput" />
-            <i id="togglePassword" class="fa fa-eye position-absolute"
-               style="right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; display: none;"></i>
-            <span asp-validation-for="Teacher.Password" class="text-danger"></span>
-        </div> *@
-        <div class="col-md-6 mb-3">
-            <label asp-for="Teacher.Password" class="form-label">Şifre</label>
-            <div class="password-wrapper">
-                <input asp-for="Teacher.Password" class="form-control" id="passwordInput" type="password" />
-                <span class="toggle-password" id="togglePassword">
-                    <i class="fas fa-eye"></i>
-                </span>
+    <form asp-controller="Teacher" asp-action="AddTeacher" method="post" enctype="multipart/form-data" asp-antiforgery="true" id="teacher-create-form" data-can-save="@hasOptions.ToString().ToLowerInvariant()" novalidate>
+        <div asp-validation-summary="ModelOnly" class="teacher-create-error"></div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <p class="teacher-create-info">
+                Formu tekrar gönderirken şifreyi yeniden giriniz.
+                Fotoğraf seçtiyseniz onu da tekrar seçiniz.
+            </p>
+        }
+
+        @if (!hasOptions)
+        {
+            <p class="teacher-create-info">
+                Eğitmen eklemek için aktif branş ve şube tanımları bulunmalıdır.
+            </p>
+        }
+
+        <section class="teacher-create-card" aria-labelledby="teacher-personal-title">
+            <header class="teacher-card-heading">
+                <h3 id="teacher-personal-title">Temel bilgiler</h3>
+            </header>
+
+            <div class="teacher-personal-layout">
+                <div class="teacher-photo-area">
+                    <div id="teacher-photo-placeholder" class="teacher-photo-placeholder">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    </div>
+
+                    <img id="teacher-photo-preview" class="teacher-photo-preview" alt="Seçilen eğitmen fotoğrafı" hidden />
+                    <input asp-for="Teacher.ImageFile" type="file" id="teacher-photo-input" accept=".jpg,.jpeg,.png,.webp" hidden />
+                    <button type="button" id="teacher-photo-choose" class="teacher-photo-action" aria-describedby="teacher-photo-help">Fotoğraf seç</button>
+                    <button type="button" id="teacher-photo-remove" class="teacher-photo-action" hidden>Kaldır</button>
+                    <small id="teacher-photo-help">İsteğe bağlı<br />JPG, PNG, WEBP · En fazla 2 MB</small>
+                    <span asp-validation-for="Teacher.ImageFile" class="teacher-create-error"></span>
+                    <span id="teacher-photo-error" class="teacher-create-error" role="alert"></span>
+                </div>
+
+                <div class="teacher-create-grid">
+                    <div class="teacher-create-field">
+                        <label asp-for="Teacher.Name">Ad <span class="teacher-required">*</span></label>
+                        <input asp-for="Teacher.Name" class="teacher-create-input" maxlength="100" autocomplete="off" />
+                        <span asp-validation-for="Teacher.Name"class="teacher-create-error"></span>
+                    </div>
+                    <div class="teacher-create-field">
+                        <label asp-for="Teacher.LastName">Soyad <span class="teacher-required">*</span></label>
+                        <input asp-for="Teacher.LastName" class="teacher-create-input" maxlength="100" autocomplete="off" />
+                        <span asp-validation-for="Teacher.LastName" class="teacher-create-error"></span>
+                    </div>
+
+                    <div class="teacher-create-field teacher-create-wide">
+                        <label asp-for="Teacher.PhoneNumber"> Telefon </label>
+                        <input asp-for="Teacher.PhoneNumber" type="tel" class="teacher-create-input" maxlength="30" autocomplete="off"/>
+                        <span asp-validation-for="Teacher.PhoneNumber" class="teacher-create-error"></span>
+                    </div>
+                </div>
             </div>
-            <span asp-validation-for="Teacher.Password" class="text-danger"></span>
+        </section>
+
+        <section class="teacher-create-card" aria-labelledby="teacher-account-title">
+            <header class="teacher-card-heading">
+                <h3 id="teacher-account-title">Giriş bilgileri</h3>
+                <p>Eğitmen bu bilgilerle hesabına giriş yapabilir.</p>
+            </header>
+
+            <div class="teacher-create-grid">
+                <div class="teacher-create-field">
+                    <label asp-for="Teacher.Mail"> E-posta <span class="teacher-required">*</span></label>
+                    <input asp-for="Teacher.Mail" type="email" class="teacher-create-input" maxlength="150" autocomplete="off" placeholder="ornek@eposta.com" />
+                    <span asp-validation-for="Teacher.Mail" class="teacher-create-error"></span>
+                </div>
+
+                <div class="teacher-create-field">
+                    <label asp-for="Teacher.Password">Şifre <span class="teacher-required">*</span></label>
+                    <div class="teacher-password-box">
+                        <input asp-for="Teacher.Password" type="password" class="teacher-create-input" maxlength="50" autocomplete="new-password" />
+                        <button type="button" id="teacher-password-toggle" aria-label="Şifreyi göster" aria-pressed="false">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <small>8–50 karakter; büyük/küçük harf, rakam ve simge.</small>
+                    <span asp-validation-for="Teacher.Password" class="teacher-create-error"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="teacher-create-card" aria-labelledby="teacher-assignment-title">
+            <header class="teacher-card-heading">
+                <h3 id="teacher-assignment-title">Görevlendirme</h3>
+            </header>
+
+            <div class="teacher-create-grid">
+                <div class="teacher-create-field">
+                    <span class="teacher-field-label">
+                        Görev alacağı şubeler <span class="teacher-required">*</span>
+                    </span>
+
+                    <div class="teacher-branch-list" role="group" aria-label="Görev alacağı şubeler">
+
+                        @foreach (var branch in Model.BranchList)
+                        {
+                            var selected = Model.Teacher.BranchIds.Contains(int.Parse(branch.Value));
+                            <label class="teacher-branch-option">
+                                <input type="checkbox" name="Teacher.BranchIds" value="@branch.Value" checked="@selected" />
+                                <span>@branch.Text</span>
+                            </label>
+                        }
+                    </div>
+                    <small id="teacher-branch-count"></small>
+                    <span asp-validation-for="Teacher.BranchIds" class="teacher-create-error"></span>
+                </div>
+
+                <div class="teacher-create-field" id="teacher-category-field">
+                    <label for="CategoryIds">Uzmanlık branşları <span class="teacher-required">*</span></label>
+                    <select asp-for="Teacher.CategoryIds" asp-items="Model.CategoryList" id="CategoryIds" multiple></select>
+                    <small id="teacher-category-count"></small>
+                    <span asp-validation-for="Teacher.CategoryIds" class="teacher-create-error"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="teacher-create-actions">
+            <a asp-controller="Teacher" asp-action="Index" class="teacher-create-button">Vazgeç</a>
+            <button type="submit" id="teacher-create-submit" class="teacher-create-button teacher-create-primary" disabled="@(!hasOptions)">Kaydet</button>
         </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label">Kategoriler</label>
-            <div id="selectedCategories" class="chip-container" data-select-id="CategoryIds"></div>
-            <select asp-for="Teacher.CategoryIds" asp-items="Model.CategoryList" id="CategoryIds" class="form-control" multiple>
-                @* @foreach (var category in Model.CategoryList as List<SelectListItem>)
-                {
-                    <option value="@category.Value">@category.Text</option>
-                } *@
-            </select>
-            <span asp-validation-for="Teacher.CategoryIds" class="text-danger"></span>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label">Şubeler</label>
-            <div id="selectedBranches" class="chip-container" data-select-id="BranchIds"></div>
-            <select asp-for="Teacher.BranchIds" asp-items="Model.BranchList" id="BranchIds" class="form-control" multiple>
-            </select>
-            <span asp-validation-for="Teacher.BranchIds" class="text-danger"></span>
-        </div>
-    </div>
-    <div class="d-flex justify-content-end gap-2 mt-3">
-        <a asp-action="Index" class="btn btn-sm" id="btn-cancel" style="margin-right:8px;"><i class="fa fa-undo"></i>İptal</a>
-        <button type="submit" class="btn btn-sm" id="btn-save"><i class="fa fa-save"></i>Kaydet</button>
-    </div>
-</form>
+    </form>
+</section>
 
 @section Scripts {
-    <script src="~/js/Admin/Teacher/TeacherAddPage.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/Teacher/TeacherAddPage.js" asp-append-version="true"></script>
 }
-

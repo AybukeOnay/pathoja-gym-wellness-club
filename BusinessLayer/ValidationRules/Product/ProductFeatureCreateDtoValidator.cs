@@ -16,7 +16,9 @@ namespace BusinessLayer.ValidationRules.Product
                 .GreaterThan(0)
                     .WithMessage("Ders sayısı sıfırdan büyük olmalıdır.");
             RuleFor(x => x.LessonDurationMinutes).GreaterThan(0).When(x => x.LessonDurationMinutes.HasValue).WithMessage("Ders süresi sıfırdan büyük olmalıdır.");
+            
             RuleFor(x => x.IsCancellable).NotNull().WithMessage("İptal hakkını seçiniz.");
+            RuleFor(x => x.ParticipantCount).InclusiveBetween(1, 100).WithMessage("Kişi sayısı 1–100 arasında olmalıdır.");
         }
     }
 }

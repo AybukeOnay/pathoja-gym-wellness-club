@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="~/css/Admin/Layout/admin-layout.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="pathoja-admin">
+<body class="pathoja-admin @(User.IsInRole("Teacher")?"teacher-panel":null)">
     <div id="wrapper">
         @await Html.PartialAsync("~/Views/Shared/PartialAdminNavbar.cshtml")
         <div class="admin-sidebar-backdrop" aria-hidden="true"></div>
@@ -23,7 +23,9 @@
                             aria-label="Yan menüyü aç veya kapat" aria-controls="side-menu" aria-expanded="true">
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
-                    <span class="admin-topbar-title">Pathoja Yönetim</span>
+                    <span class="admin-topbar-title">
+                        @(User.IsInRole("Teacher") ? "Eğitmen Paneli" : "Pathoja Yönetim")
+                    </span>
                 </div>
                 <div class="admin-topbar-end">
                     <span>@User.Identity?.Name</span>
@@ -47,6 +49,6 @@
     <script src="~/js/Admin/Layout/admin-layout.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Layout/admin-toast.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-</div>
+<script src="~/js/Admin/Lesson/pending-approval-count.js" asp-append-version="true"></script>
 </body>
 </html>

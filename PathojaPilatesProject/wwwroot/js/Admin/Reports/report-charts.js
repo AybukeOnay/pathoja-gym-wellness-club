@@ -1,0 +1,16 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const ns='http://www.w3.org/2000/svg',colors=['#b1593f','#657e8a','#cfaa75','#8d7d9c','#80a297','#d8977a'];
+ const num=v=>Number(v).toLocaleString('tr-TR',{maximumFractionDigits:2});
+ function el(tag,a={},text){const e=document.createElementNS(ns,tag);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;}
+ document.querySelectorAll('[data-report-chart]').forEach(box=>{const {labels,values}=JSON.parse(box.querySelector('script').textContent);if(!values.some(v=>v!==0)){const p=document.createElement('p');p.className='chart-empty';p.textContent='Veri bulunmuyor.';box.append(p);return;}
+ const svg=el('svg',{role:'img','aria-label':box.dataset.label||'Grafik',preserveAspectRatio:'xMidYMid meet'}),plot=document.createElement('div');plot.className='report-chart-plot';
+ if(box.dataset.reportChart==='donut'&&values.every(v=>v>=0)){
+ svg.setAttribute('viewBox','0 0 220 220');plot.classList.add('is-donut');const total=values.reduce((a,b)=>a+b,0);let offset=0;const legend=document.createElement('ul');legend.className='report-chart-key';
+ values.forEach((v,i)=>{if(!v)return;const len=v/total*100,c=el('circle',{cx:110,cy:110,r:72,fill:'none',stroke:colors[i%colors.length],'stroke-width':28,pathLength:100,'stroke-dasharray':len+' '+(100-len),'stroke-dashoffset':-offset,transform:'rotate(-90 110 110)'});c.append(el('title',{},labels[i]+': '+num(v)+' (%'+num(len)+')'));svg.append(c);offset+=len;const li=document.createElement('li'),dot=document.createElement('span'),label=document.createElement('span'),amount=document.createElement('strong');dot.className='chart-key-dot';dot.style.background=colors[i%colors.length];label.textContent=labels[i];amount.textContent=num(v);li.append(dot,label,amount);legend.append(li);});svg.append(el('text',{x:110,y:116,'text-anchor':'middle',fill:'#27313d','font-size':19,'font-weight':600},num(total)));plot.append(svg,legend);
+ }else{
+ svg.setAttribute('viewBox','0 0 640 235');const raw=Math.max(1,...values.map(Math.abs)),step=10**Math.floor(Math.log10(raw)),max=Math.ceil(raw/step)*step,signed=values.some(v=>v<0),zero=signed?112:178,scale=signed?74:130,left=52,space=568/Math.max(1,values.length),width=Math.min(30,Math.max(3,space*.58));
+ for(let t=0;t<=2;t++){const value=max*t/2,y=zero-scale*t/2;svg.append(el('line',{x1:left,x2:624,y1:y,y2:y,stroke:'#e8ecf1','stroke-width':1}));svg.append(el('text',{x:43,y:y+4,'text-anchor':'end','font-size':10,fill:'#748297'},new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:1}).format(value)));}
+ values.forEach((v,i)=>{const h=Math.abs(v)/max*scale,x=left+space*i+space/2-width/2;const rect=el('rect',{x,y:v<0?zero:zero-h,width,height:h,rx:3,fill:v<0?'#b34132':colors[0]});rect.append(el('title',{},labels[i]+': '+num(v)));svg.append(rect);if(v!==0&&(values.length<=12||values.filter(n=>n!==0).length<10))svg.append(el('text',{x:x+width/2,y:v<0?zero+h+12:zero-h-7,'text-anchor':'middle','font-size':10,fill:'#794830'},num(v)));if(values.length<=16||i%2===0)svg.append(el('text',{x:x+width/2,y:213,'text-anchor':'middle','font-size':10,fill:'#748297'},labels[i].length>15?labels[i].slice(0,13)+'…':labels[i]));});plot.append(svg);
+ }box.append(plot);
+ });
+});

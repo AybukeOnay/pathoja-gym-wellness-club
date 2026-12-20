@@ -1,84 +1,44 @@
-﻿@using PathojaPilatesProject.Models.Teacher
-@model TeacherEditVM
+﻿@model PathojaPilatesProject.Models.Admin.Teacher.TeacherEditVM
 
-<div class="sidepanel-header">
-    <h3>Öğretmen Bilgilerini Düzenle</h3>
-    <span class="sidepanel-close" onclick="closeSidePanel('editTeacherPanel')">&times;</span>
-</div>
+<form asp-controller="Teacher" asp-action="EditTeacher" method="post" asp-antiforgery="true" id="editTeacherForm" novalidate>
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="teacher-error"></div>
 
-<form asp-action="EditTeacher" asp-controller="Teacher" id="editTeacherForm" method="post">
-    <input asp-for="Id" hidden />
-
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Adı</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="LastName" class="form-label">Soyadı</label>
-        <input asp-for="LastName" class="form-control" />
-        <span asp-validation-for="LastName" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Mail" class="form-label">E-posta:</label>
-        <input asp-for="Mail" class="form-control" />
-        <span asp-validation-for="Mail" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="PhoneNumber" class="form-label"></label>
-        <input asp-for="PhoneNumber" class="form-control" />
-        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-    </div>
-
-@*     <div class="mb-3">
-        <label class="form-label">Kategoriler</label>
-        <select asp-for="CategoryIds" asp-items="ViewBag.Categories" multiple class="form-control"></select>
-        <span asp-validation-for="CategoryIds" class="text-danger"></span>
-    </div> *@
-    @* <div class="mb-3">
-        <label class="form-label">Kategoriler</label>
+    <div class="teacher-edit-grid">
         <div>
-            @foreach (var category in (List<SelectListItem>)ViewBag.Categories)
-            {
-                <div class="form-check">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="CategoryIds"
-                           value="@category.Value"
-                    @(category.Selected ? "checked" : "") />
-                    <label class="form-check-label">@category.Text</label>
-                </div>
-            }
+            <label asp-for="Name">Ad</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="teacher-error"></span>
         </div>
-    </div> *@
-    <div class="mb-3">
-        <label class="form-label">Kategoriler</label>
-        <select id="CategoryIds" name="CategoryIds" multiple="multiple"
-                asp-for="CategoryIds"
-                asp-items="@(ViewBag.Categories as IEnumerable<SelectListItem>)"
-                class="form-control select2">
-        </select>
-        <span asp-validation-for="CategoryIds" class="text-danger"></span>
+        <div>
+            <label asp-for="LastName">Soyad</label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="teacher-error"></span>
+        </div>
+        <div>
+            <label asp-for="Mail">E-posta</label>
+            <input asp-for="Mail" type="email" class="form-control" />
+            <span asp-validation-for="Mail" class="teacher-error"></span>
+        </div>
+        <div>
+            <label asp-for="PhoneNumber">Telefon</label>
+            <input asp-for="PhoneNumber" type="tel" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="teacher-error"></span>
+        </div>
+        <div class="teacher-edit-wide">
+            <label asp-for="CategoryIds">Branşlar</label>
+            <select asp-for="CategoryIds" asp-items="ViewBag.Categories" class="form-control" multiple data-teacher-select></select>
+            <span asp-validation-for="CategoryIds" class="teacher-error"></span>
+        </div>
+        <div class="teacher-edit-wide">
+            <label asp-for="BranchIds">Şubeler</label>
+            <select asp-for="BranchIds" asp-items="ViewBag.Branches" class="form-control" multiple data-teacher-select></select>
+            <span asp-validation-for="BranchIds" class="teacher-error"></span>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label">Branşlar</label>
-        <select id="BranchIds" name="BranchIds" multiple="multiple"
-                asp-for="BranchIds"
-                asp-items="@(ViewBag.Branches as IEnumerable<SelectListItem>)"
-                class="form-control select2">
-        </select>
-        <span asp-validation-for="BranchIds" class="text-danger"></span>
+    <div class="teacher-actions">
+        <button type="button" class="teacher-button" data-teacher-close>Vazgeç</button>
+        <button type="submit" class="teacher-button teacher-primary" disabled>Kaydet</button>
     </div>
-
-@*     <div class="mb-3">
-        <label class="form-label">Branşlar</label>
-        <select asp-for="BranchIds" asp-items="ViewBag.Branches" multiple class="form-control"></select>
-        <span asp-validation-for="BranchIds" class="text-danger"></span>
-    </div> *@
-    <button type="submit" class="btn btn-sm" id="btn-save"><i class="fa fa-save"></i>Kaydet</button>
-    <a asp-action="Index" class="btn btn-sm" id="btn-cancel" style="margin-right:8px;"><i class="fa fa-undo"></i>İptal</a>
 </form>

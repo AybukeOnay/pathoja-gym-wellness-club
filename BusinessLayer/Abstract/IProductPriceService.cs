@@ -9,7 +9,7 @@ namespace BusinessLayer.Abstract
 {
     public interface IProductPriceService
     {
-        Task<ProductPriceListPageDto?> GetAdminPriceListAsync(int productId, int page = 1);
+        Task<ProductPriceListPageDto?> GetAdminPriceListAsync(int productId, int page = 1, int? branchId = null, int? featureId = null, bool showInactive = false, DateOnly? date = null);
         Task<ProductPriceCreateOptionsDto?> GetCreateOptionsAsync(int productId);
         Task CreatePriceAsync(ProductPriceCreateDto dto);
     }

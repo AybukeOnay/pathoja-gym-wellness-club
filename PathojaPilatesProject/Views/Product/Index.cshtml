@@ -1,4 +1,4 @@
-﻿@model PathojaPilatesProject.Models.Admin.Product.ProductListVM
+@model PathojaPilatesProject.Models.Admin.Product.ProductListVM
 
 @{
     ViewData["Title"] = "Paketler";
@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
     <link rel="stylesheet" href="~/css/Admin/Product/product-list-page.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Admin/Product/product-create-panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin/MemberPackage/member-package-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin/Member/member-quick-create.css" asp-append-version="true" />
 }
 
 <section class="product-list" aria-labelledby="product-list-title">
@@ -21,9 +23,15 @@
     <form asp-controller="Product" asp-action="Index" method="get" id="product-filter-form" class="product-list-filters" aria-labelledby="product-filter-title">
         <div class="product-filter-heading">
             <h2 id="product-filter-title">Paketleri Filtrele</h2>
-            <p>Kategori veya durum seçtiğinizde liste otomatik güncellenir.</p>
+            <p>Şube, kategori veya durum seçtiğinizde liste otomatik güncellenir.</p>
         </div>
         <div class="product-filter-fields">
+            <div class="product-filter-field">
+                <label for="product-branch-filter">Şubeler</label>
+                <select asp-for="BranchId" asp-items="Model.Branches" id="product-branch-filter">
+                    <option value="">Şube seçiniz</option>
+                </select>
+            </div>
             <div class="product-filter-field">
                 <label for="product-category-filter">Kategori</label>
                 <select asp-for="CategoryId" asp-items="Model.Categories" id="product-category-filter">
@@ -44,7 +52,7 @@
     @if (Model.Items.Count == 0)
     {
         <div class="product-list-empty">
-            @(Model.CategoryId.HasValue ? "Seçilen kategoride paket bulunamadı." : "Henüz paket kaydı yok.")
+            @(Model.BranchId.HasValue ? "Seçilen şube ve filtrelere uygun paket bulunamadı." : "Paketleri görüntülemek için şube seçiniz.")
         </div>
     }
     else
@@ -55,45 +63,20 @@
                     <tr>
                         <th scope="col">Paket Adı</th>
                         <th scope="col">Kategori</th>
-                        <th scope="col">Ders Sayısı</th>
-                        <th scope="col">Ders Süresi</th>
-                        <th scope="col">İptal Hakkı</th>
+                        <th scope="col" colspan="3">Ders seçenekleri</th>
                         <th scope="col">Durum</th>
                     </tr>
                 </thead>
 
                 @foreach (var product in Model.Items)
                 {
-                    var featureCount = Math.Max(1, product.Features.Count);
                     <tbody class="product-row-group" data-product-id="@product.Id" data-product-active="@product.Active.ToString().ToLowerInvariant()">
-                        @for (var index = 0; index < featureCount; index++)
-                        {
-                            var feature = product.Features.Count > 0 ? product.Features[index] : null;
-                            <tr>
-                                @if (index == 0)
-                                {
-                                    <th scope="rowgroup" rowspan="@featureCount">
-                                        <button type="button" class="product-row-trigger" aria-pressed="false">@product.Name</button>
-                                        @if (product.IsSubProduct)
-                                        {
-                                            <small class="product-note">Alt paket</small>
-                                        }
-                                    </th>
-                                    <td rowspan="@featureCount">@product.CategoryName</td>
-                                }
-                                <td>@(feature?.TotalLessonCount?.ToString() ?? "—")</td>
-                                <td>@(feature?.ProductHours.HasValue == true ? $"{feature.ProductHours} dk" : "—")</td>
-                                <td>@(feature?.IsCancellable.HasValue == true ? (feature.IsCancellable.Value ? "Var" : "Yok") : "—")</td>
-                                @if (index == 0)
-                                {
-                                    <td rowspan="@featureCount">
-                                        <span class="product-status @(product.Active ? "is-active" : "")">
-                                            @(product.Active ? "Aktif" : "Pasif")
-                                        </span>
-                                    </td>
-                                }
-                            </tr>
-                        }
+                        <tr>
+                            <th scope="row"><button type="button" class="product-row-trigger" aria-pressed="false">@product.Name</button></th>
+                            <td class="product-category-name">@product.CategoryName</td>
+                            <td colspan="3"><div class="product-options-inline">@foreach(var option in product.Features){<span class="product-option"><strong>@(option.TotalLessonCount?.ToString()??"—") ders</strong><span>@option.ParticipantCount kişi</span><span>@(option.IsCancellable==true?"İptalli":option.IsCancellable==false?"İptalsiz":"—")</span></span>}@if(product.Features.Count==0){<span>—</span>}</div></td>
+                            <td><span class="product-status @(product.Active ? "is-active" : "")">@(product.Active ? "Aktif" : "Pasif")</span></td>
+                        </tr>
                     </tbody>
                 }
             </table>
@@ -107,6 +90,14 @@
         <button type="button" class="product-action-button product-action-prices" data-product-action="prices" data-prices-url="@Url.Action("Index", "ProductPrice")" disabled>
             <i class="fa-solid fa-tags" aria-hidden="true"></i>
             Fiyatlar
+        </button>
+        <button type="button" class="product-action-button" data-product-action="assignMembers" disabled>
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            Üyelere Tanımla
+        </button>
+        <button type="button" class="product-action-button" data-product-action="sales" disabled>
+            <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+            Satışlar
         </button>
 
         <div class="product-actions-management">
@@ -127,13 +118,13 @@
 
     <form id="product-deactivate-form" asp-controller="Product" asp-action="DeactivateProduct" method="post" asp-antiforgery="true" hidden>
         <input type="hidden" name="id" id="product-deactivate-id" />
+        <input type="hidden" name="branchId" value="@Model.BranchId" />
         <input type="hidden" name="categoryId" value="@Model.CategoryId" />
         <input type="hidden" name="page" value="@Model.Pagination.PageNumber" />
         <input type="hidden" name="status" value="@Model.Status" />
     </form>
 </section>
 
-@* ORTAK SAĞ PANEL *@
 <dialog id="createProductPanel" class="admin-sidepanel" aria-labelledby="create-product-title">
     <header class="admin-sidepanel-header">
         <h2 id="create-product-title">Yeni Paket</h2>
@@ -154,11 +145,17 @@
     <div id="updateProductPanelBody" class="admin-sidepanel-body"></div>
 </dialog>
 
+@await Html.PartialAsync("~/Views/MemberPackage/_PartialMemberPackagePanel.cshtml")
+@await Html.PartialAsync("~/Views/Member/_PartialQuickCreateMember.cshtml")
+
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
     <script src="~/js/Admin/Product/product-list-page.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Product/product-create-panel.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Product/product-update-panel.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/MemberPackage/member-package-page.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Member/member-quick-create.js" asp-append-version="true"></script>
 }
+
 
 

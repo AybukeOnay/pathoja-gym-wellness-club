@@ -1,0 +1,132 @@
+﻿@model PathojaPilatesProject.Models.Admin.MemberPackage.MemberQuickCreateVM
+@using System.Globalization
+
+<form asp-controller="MemberPackage" asp-action="Create" asp-route-branchId="@(ViewData["BranchId"])" method="post" asp-antiforgery="true" id="member-package-form" class="package-sale-form" novalidate>
+    <input asp-for="Sale.RequestId" type="hidden" />
+    <input asp-for="Sale.ProductId" type="hidden" />
+    <input asp-for="Sale.FeatureRevision" type="hidden" id="sale-feature-revision" />
+    <h3>@Model.Options.ProductName</h3>
+    <div asp-validation-summary="All" class="package-sale-error"></div>
+    <div class="package-sale-field">
+        <label asp-for="Sale.ProductPriceId">
+            Paket seçeneği ve fiyat <span>*</span>
+        </label>
+
+        <select asp-for="Sale.ProductPriceId" id="sale-price-select">
+            <option value="">Seçiniz</option>
+            @foreach (var price in Model.Options.Prices)
+            {
+                <option value="@price.Id"
+                        data-lessons="@price.TotalLessonCount" data-count="@price.ParticipantCount"
+                        data-revision="@price.FeatureRevision"
+                        data-net="@price.NetPrice.ToString(CultureInfo.InvariantCulture)"
+                        data-currency="@price.CurrencyCode">
+                    @price.Text
+                </option>
+            }
+        </select>
+    </div>
+    @if (!Model.Options.Prices.Any())
+    {
+        <p class="package-sale-info">
+            Satışa uygun fiyat bulunamadı. Aktif paket seçeneği,
+            şube–kategori bağlantısı ve güncel fiyat tanımı gerekiyor.
+        </p>
+    }
+
+
+    <div class="package-sale-grid">
+        <div class="package-sale-field">
+            <label asp-for="Sale.StartDate">Paket başlangıcı <span>*</span></label>
+            <input asp-for="Sale.StartDate" type="date" asp-format="{0:yyyy-MM-dd}" />
+        </div>
+        <div class="package-sale-field">
+            <label asp-for="Sale.EndDate">Bitiş</label>
+            <input asp-for="Sale.EndDate" type="date" asp-format="{0:yyyy-MM-dd}" />
+        </div>
+    </div>
+
+    <div class="package-sale-field">
+        <label for="sale-members-select">
+            Üyeler <span>*</span>
+        </label>
+        <button type="button" class="package-sale-button package-sale-quick-member" data-quick-member-open data-target-select="sale-members-select">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            Yeni Üye
+        </button>
+        <select id="sale-members-select" multiple>
+            @foreach (var member in Model.SelectedMembers)
+            {
+                <option value="@member.Id" selected>@member.Text</option>
+            }
+        </select>
+
+
+    </div>
+
+    <div id="sale-member-rows">
+        @for (var index = 0; index < Model.Sale.Members.Count; index++)
+        {
+            var item = Model.Sale.Members[index];
+
+            var name = Model.SelectedMembers
+            .FirstOrDefault(member => member.Id == item.MemberId)
+            ?.Text ?? "Üye bilgisi bulunamadı";
+
+            <section class="package-sale-person"
+                     data-sale-member-row
+                     data-member-id="@item.MemberId">
+
+                <strong data-member-name>@name</strong>
+
+                <input asp-for="Sale.Members[index].MemberId"
+                       type="hidden" />
+
+                <div class="package-sale-field">
+                    <label>Satış tutarı (KDV hariç) <span>*</span></label>
+
+                    <input type="number"
+                           name="Sale.Members[@index].SalePrice"
+                           value="@item.SalePrice?.ToString(CultureInfo.InvariantCulture)"
+                           min="0"
+                           step="0.01"
+                           data-person-price />
+                </div>
+
+                <div class="package-sale-grid"><div class="package-sale-field"><label>Hediye ders</label><input type="number" name="Sale.Members[@index].GiftLessonCount" value="@item.GiftLessonCount" min="0" max="1000" step="1" data-person-gift /></div><div class="package-sale-field"><label>KDV ekle (%)</label><select name="Sale.Members[@index].VatPercentage" data-person-vat>@foreach(var vat in new decimal[]{0,1,10,20}.Append(item.VatPercentage??0m).Distinct().OrderBy(v=>v)){<option value="@vat.ToString(CultureInfo.InvariantCulture)" selected="@(vat==(item.VatPercentage??0m))">@(vat==0?"KDV yok":"%"+vat.ToString("0.##"))</option>}</select></div></div><div class="sale-person-summary" data-person-preview></div>
+                <div class="package-sale-field">
+                    <label>İndirim gerekçesi</label>
+
+                    <textarea name="Sale.Members[@index].DiscountReason"
+                              rows="2"
+                              maxlength="500"
+                              data-person-reason>@item.DiscountReason</textarea>
+                </div>
+            </section>
+        }
+    </div>
+
+    
+    <template id="sale-member-template">
+        <section class="package-sale-person" data-sale-member-row>
+            <strong data-member-name></strong>
+            <input type="hidden" name="Sale.Members[__index__].MemberId" data-person-id />
+            <div class="package-sale-field">
+                <label>Satış tutarı (KDV hariç) <span>*</span></label>
+                <input type="number" name="Sale.Members[__index__].SalePrice" min="0" step="0.01" data-person-price />
+            </div>
+
+            <div class="package-sale-grid"><div class="package-sale-field"><label>Hediye ders</label><input type="number" name="Sale.Members[__index__].GiftLessonCount" value="0" min="0" max="1000" step="1" data-person-gift /></div><div class="package-sale-field"><label>KDV ekle (%)</label><select name="Sale.Members[__index__].VatPercentage" data-person-vat><option value="0">KDV yok</option><option value="1">%1</option><option value="10">%10</option><option value="20">%20</option></select></div></div><div class="sale-person-summary" data-person-preview></div>
+            <div class="package-sale-field">
+                <label>İndirim gerekçesi</label>
+                <textarea name="Sale.Members[__index__].DiscountReason" rows="2" maxlength="500" data-person-reason></textarea>
+            </div>
+        </section>
+    </template>
+
+    <p id="sale-total" class="package-sale-info"></p>
+    <div class="package-sale-actions">
+        <button type="button" class="package-sale-button" data-package-close>Vazgeç</button>
+        <button type="submit" class="package-sale-button package-sale-primary" id="sale-submit" disabled>Satışı Kaydet</button>
+    </div>
+</form>

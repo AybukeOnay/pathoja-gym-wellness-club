@@ -20,16 +20,11 @@ namespace PathojaPilatesProject.Controllers
         [HttpGet(Name = "AnaSayfa")]
         public IActionResult Index()
         {
-            var popupEvent = _configuration
-                .GetSection("HomePopupEvent")
-                .Get<HomePopupEventVM>();
-
+            var popupEvent = _configuration.GetSection("HomePopupEvent").Get<HomePopupEventVM>();
             var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
             var turkeyNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, turkeyTimeZone);
 
-            if (popupEvent != null
-                && popupEvent.IsActive
-                && turkeyNow.Date < popupEvent.ExpireDate.Date)
+            if (popupEvent != null&& popupEvent.IsActive && turkeyNow.Date < popupEvent.ExpireDate.Date)
             {
                 return View(popupEvent);
             }

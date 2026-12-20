@@ -43,6 +43,7 @@
             </div>
         </div>
 
+        @await Html.PartialAsync("_PartialMemberReferral",new PathojaPilatesProject.Models.Admin.Member.MemberReferralVM{Value=Model.RegistrationSource})
         <div class="member-form-actions">
             <a asp-controller="Member" asp-action="Index" class="member-form-cancel">Vazgeç</a>
             <button type="submit" class="member-form-submit"> Kaydet</button>

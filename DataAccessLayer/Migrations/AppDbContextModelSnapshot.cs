@@ -341,6 +341,164 @@ namespace DataAccessLayer.Migrations
                     b.ToTable("Currency");
                 });
 
+            modelBuilder.Entity("EntityLayer.Concrete.FixedLessonEarning", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ClubAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FixedLessonRateId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsReturn")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LessonRevision")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LessonSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LessonTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MemberNames")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PackageName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ReferralSharePending")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Revenue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("ReversesEarningId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SourceMovementIds")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TeacherAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("FixedLessonRateId");
+
+                    b.HasIndex("ReversesEarningId")
+                        .IsUnique()
+                        .HasFilter("\"ReversesEarningId\" IS NOT NULL");
+
+                    b.HasIndex("TeacherId");
+
+                    b.HasIndex("LessonSessionId", "LessonRevision", "IsReturn")
+                        .IsUnique();
+
+                    b.ToTable("FixedLessonEarning", t =>
+                        {
+                            t.HasCheckConstraint("CK_FixedLessonEarning_Balance", "\"Revenue\" = \"TeacherAmount\" + \"ClubAmount\"");
+                        });
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.FixedLessonRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("CategoryId", "ParticipantCount", "CurrencyId", "StartDate")
+                        .IsUnique();
+
+                    b.ToTable("FixedLessonRate", t =>
+                        {
+                            t.HasCheckConstraint("CK_FixedLessonRate_Amount", "\"Amount\" >= 0");
+
+                            t.HasCheckConstraint("CK_FixedLessonRate_Capacity", "\"ParticipantCount\" BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("CK_FixedLessonRate_Dates", "\"EndDate\" IS NULL OR \"EndDate\" > \"StartDate\"");
+                        });
+                });
+
             modelBuilder.Entity("EntityLayer.Concrete.Language", b =>
                 {
                     b.Property<int>("Id")
@@ -368,6 +526,487 @@ namespace DataAccessLayer.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Language");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonEarningBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ClubAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FixedLessonRateId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsReturn")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LessonRevision")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LessonSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LessonTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MemberNames")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PackageName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PerformingTeacherId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReferralSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Revenue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("ReversesBatchId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SourceMovementIds")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TeacherTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("FixedLessonRateId");
+
+                    b.HasIndex("PerformingTeacherId");
+
+                    b.HasIndex("ReversesBatchId")
+                        .IsUnique()
+                        .HasFilter("\"ReversesBatchId\" IS NOT NULL");
+
+                    b.HasIndex("LessonSessionId", "LessonRevision", "IsReturn")
+                        .IsUnique();
+
+                    b.ToTable("LessonEarningBatch", t =>
+                        {
+                            t.HasCheckConstraint("CK_LessonEarningBatch_Balance", "\"Revenue\"=\"TeacherTotal\"+\"ClubAmount\"");
+                        });
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonEarningPayout", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BasisAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("FixedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("LessonEarningBatchId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ReferralAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("ReferralPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int?>("TeacherEarningAgreementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherEarningAgreementId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.HasIndex("LessonEarningBatchId", "TeacherId")
+                        .IsUnique();
+
+                    b.ToTable("LessonEarningPayout");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("HasLessonHistory")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCancellable")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("LessonDurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("BranchId", "Active");
+
+                    b.ToTable("LessonGroup");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonGroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LessonGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MemberPackageId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonGroupId");
+
+                    b.HasIndex("MemberPackageId")
+                        .IsUnique()
+                        .HasFilter("\"Active\" = TRUE");
+
+                    b.ToTable("LessonGroupMember");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)");
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AfterJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("text");
+
+                    b.Property<int>("LessonSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("LessonSessionId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("LessonHistory");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonParticipant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attended")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LessonSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MemberPackageId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("MemberPackageId");
+
+                    b.HasIndex("LessonSessionId", "MemberId")
+                        .IsUnique();
+
+                    b.ToTable("LessonParticipant");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryBranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExceptionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsException")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("LessonGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("PackageSnapshotId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryBranchId");
+
+                    b.HasIndex("LessonGroupId");
+
+                    b.HasIndex("PackageSnapshotId");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("TeacherId", "StartTime");
+
+                    b.ToTable("LessonSession");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LowLessonNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BatchHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Channel")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MemberName")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)");
+
+                    b.Property<string>("PackageStateHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Result")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("Status", "Id");
+
+                    b.HasIndex("BatchId", "MemberId", "Channel")
+                        .IsUnique();
+
+                    b.ToTable("LowLessonNotification");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.Member", b =>
@@ -405,15 +1044,396 @@ namespace DataAccessLayer.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime?>("ReferralRecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ReferredByTeacherId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ReferredByTeacherId");
+
                     b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("Member");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CurrentPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("DiscountReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("GiftLessonCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MemberNameAtSale")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)");
+
+                    b.Property<int>("MemberPackageGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OriginalLessonCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("SaleBaseAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("SalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalLessonCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsedLessonCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("VatAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("VatPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("MemberPackageGroupId", "MemberId")
+                        .IsUnique();
+
+                    b.ToTable("MemberPackage", t =>
+                        {
+                            t.HasCheckConstraint("CK_MemberPackage_Gift", "\"GiftLessonCount\">=0 AND \"GiftLessonCount\"<=\"OriginalLessonCount\"");
+
+                            t.HasCheckConstraint("CK_MemberPackage_State", "\"State\" BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_MemberPackage_VAT", "\"VatPercentage\" IS NULL OR \"VatPercentage\" BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("BranchName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("CampaignNameAtSale")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("CategoryName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FeatureRevision")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsCancellable")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("LessonDurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductFeatureId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("ProductPriceId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ReferenceNetPricePerPerson")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("ReferencePricePerPerson")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("SoldAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TotalLessonCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("ProductFeatureId");
+
+                    b.HasIndex("ProductPriceId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("ProductId", "SoldAt");
+
+                    b.ToTable("MemberPackageGroup");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageGroupTeacher", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("AssignedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryBranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MemberPackageGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TeacherNameAtAssignment")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)");
+
+                    b.Property<DateTime?>("UnassignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("CategoryBranchId");
+
+                    b.HasIndex("MemberPackageGroupId")
+                        .IsUnique()
+                        .HasFilter("\"Active\" = TRUE");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("MemberPackageGroupTeacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)");
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("AfterAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("AfterLotsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("AfterTotalLessons")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("BeforeAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("BeforeLotsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("BeforeTotalLessons")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("ClubShareAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EarningRuleCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int?>("LessonRevision")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LessonSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LessonStartTimeAtUse")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MemberPackageId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PerformingTeacherIdAtUse")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("ReferredByTeacherIdAtUse")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RequestHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("ReversesMovementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TeacherCommissionRuleId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("TeacherShareAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("TeacherShareRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("UnitAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("UsageSource")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UsedAmountAtChange")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("UsedLessonsAtChange")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("ReversesMovementId")
+                        .IsUnique()
+                        .HasFilter("\"ReversesMovementId\" IS NOT NULL");
+
+                    b.HasIndex("TeacherCommissionRuleId");
+
+                    b.HasIndex("MemberPackageId", "Revision")
+                        .IsUnique();
+
+                    b.HasIndex("LessonSessionId", "MemberPackageId", "LessonRevision", "Type")
+                        .IsUnique()
+                        .HasFilter("\"LessonSessionId\" IS NOT NULL");
+
+                    b.ToTable("MemberPackageMovement");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.MemberTeacher", b =>
@@ -605,10 +1625,16 @@ namespace DataAccessLayer.Migrations
                     b.Property<bool?>("IsCancellable")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("ProductHours")
                         .HasColumnType("integer");
 
                     b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
                         .HasColumnType("integer");
 
                     b.Property<int?>("TotalLessonCount")
@@ -896,6 +1922,105 @@ namespace DataAccessLayer.Migrations
                     b.ToTable("TeacherCertification");
                 });
 
+            modelBuilder.Entity("EntityLayer.Concrete.TeacherCommissionRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Percentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TeacherId", "StartDate")
+                        .IsUnique();
+
+                    b.ToTable("TeacherCommissionRule", t =>
+                        {
+                            t.HasCheckConstraint("CK_TeacherCommissionRule_Dates", "\"EndDate\" IS NULL OR \"EndDate\" > \"StartDate\"");
+
+                            t.HasCheckConstraint("CK_TeacherCommissionRule_Percentage", "\"Percentage\" >= 0 AND \"Percentage\" <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.TeacherEarningAgreement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("ReferralPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("UseFixedRate")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TeacherId", "StartDate")
+                        .IsUnique();
+
+                    b.ToTable("TeacherEarningAgreement", t =>
+                        {
+                            t.HasCheckConstraint("CK_TeacherAgreement_Dates", "\"EndDate\" IS NULL OR \"EndDate\">\"StartDate\"");
+
+                            t.HasCheckConstraint("CK_TeacherAgreement_Percentage", "\"ReferralPercentage\" IS NULL OR \"ReferralPercentage\" BETWEEN 0 AND 100");
+                        });
+                });
+
             modelBuilder.Entity("EntityLayer.Concrete.TeacherSkill", b =>
                 {
                     b.Property<int>("TeacherId")
@@ -1102,13 +2227,458 @@ namespace DataAccessLayer.Migrations
                     b.Navigation("Language");
                 });
 
+            modelBuilder.Entity("EntityLayer.Concrete.FixedLessonEarning", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.FixedLessonRate", "FixedLessonRate")
+                        .WithMany()
+                        .HasForeignKey("FixedLessonRateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.LessonSession", "LessonSession")
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.FixedLessonEarning", "ReversesEarning")
+                        .WithMany()
+                        .HasForeignKey("ReversesEarningId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("FixedLessonRate");
+
+                    b.Navigation("LessonSession");
+
+                    b.Navigation("ReversesEarning");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.FixedLessonRate", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonEarningBatch", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.FixedLessonRate", "FixedLessonRate")
+                        .WithMany()
+                        .HasForeignKey("FixedLessonRateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.LessonSession", "LessonSession")
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "PerformingTeacher")
+                        .WithMany()
+                        .HasForeignKey("PerformingTeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.LessonEarningBatch", "ReversesBatch")
+                        .WithMany()
+                        .HasForeignKey("ReversesBatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("FixedLessonRate");
+
+                    b.Navigation("LessonSession");
+
+                    b.Navigation("PerformingTeacher");
+
+                    b.Navigation("ReversesBatch");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonEarningPayout", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.LessonEarningBatch", "Batch")
+                        .WithMany("Payouts")
+                        .HasForeignKey("LessonEarningBatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.TeacherEarningAgreement", "Agreement")
+                        .WithMany()
+                        .HasForeignKey("TeacherEarningAgreementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Agreement");
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonGroup", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonGroupMember", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.LessonGroup", "LessonGroup")
+                        .WithMany("Members")
+                        .HasForeignKey("LessonGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackage", "MemberPackage")
+                        .WithMany()
+                        .HasForeignKey("MemberPackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("LessonGroup");
+
+                    b.Navigation("MemberPackage");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonHistory", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.LessonSession", "LessonSession")
+                        .WithMany("History")
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("LessonSession");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonParticipant", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.LessonSession", "LessonSession")
+                        .WithMany("Participants")
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackage", "MemberPackage")
+                        .WithMany()
+                        .HasForeignKey("MemberPackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("LessonSession");
+
+                    b.Navigation("Member");
+
+                    b.Navigation("MemberPackage");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonSession", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.CategoryBranch", "CategoryBranch")
+                        .WithMany()
+                        .HasForeignKey("CategoryBranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.LessonGroup", "LessonGroup")
+                        .WithMany()
+                        .HasForeignKey("LessonGroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackageGroup", "PackageSnapshot")
+                        .WithMany()
+                        .HasForeignKey("PackageSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.User", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CategoryBranch");
+
+                    b.Navigation("LessonGroup");
+
+                    b.Navigation("PackageSnapshot");
+
+                    b.Navigation("ReviewedByUser");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LowLessonNotification", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Member");
+                });
+
             modelBuilder.Entity("EntityLayer.Concrete.Member", b =>
                 {
+                    b.HasOne("EntityLayer.Concrete.Teacher", "ReferredByTeacher")
+                        .WithMany()
+                        .HasForeignKey("ReferredByTeacherId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("EntityLayer.Concrete.User", "User")
                         .WithOne("Member")
                         .HasForeignKey("EntityLayer.Concrete.Member", "UserId");
 
+                    b.Navigation("ReferredByTeacher");
+
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackage", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackageGroup", "MemberPackageGroup")
+                        .WithMany("MemberPackages")
+                        .HasForeignKey("MemberPackageGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("MemberPackageGroup");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageGroup", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.ProductFeature", "ProductFeature")
+                        .WithMany()
+                        .HasForeignKey("ProductFeatureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.ProductPrice", "ProductPrice")
+                        .WithMany()
+                        .HasForeignKey("ProductPriceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductFeature");
+
+                    b.Navigation("ProductPrice");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageGroupTeacher", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "AssignedByUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.CategoryBranch", "CategoryBranch")
+                        .WithMany()
+                        .HasForeignKey("CategoryBranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackageGroup", "MemberPackageGroup")
+                        .WithMany("TeacherAssignments")
+                        .HasForeignKey("MemberPackageGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedByUser");
+
+                    b.Navigation("CategoryBranch");
+
+                    b.Navigation("MemberPackageGroup");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageMovement", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.LessonSession", "LessonSession")
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackage", "MemberPackage")
+                        .WithMany("Movements")
+                        .HasForeignKey("MemberPackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.MemberPackageMovement", "ReversesMovement")
+                        .WithMany()
+                        .HasForeignKey("ReversesMovementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.TeacherCommissionRule", "TeacherCommissionRule")
+                        .WithMany()
+                        .HasForeignKey("TeacherCommissionRuleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("LessonSession");
+
+                    b.Navigation("MemberPackage");
+
+                    b.Navigation("ReversesMovement");
+
+                    b.Navigation("TeacherCommissionRule");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.MemberTeacher", b =>
@@ -1385,6 +2955,43 @@ namespace DataAccessLayer.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("EntityLayer.Concrete.TeacherCommissionRule", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.TeacherEarningAgreement", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Teacher");
+                });
+
             modelBuilder.Entity("EntityLayer.Concrete.TeacherSkill", b =>
                 {
                     b.HasOne("EntityLayer.Concrete.Skill", "Skill")
@@ -1480,9 +3087,38 @@ namespace DataAccessLayer.Migrations
                     b.Navigation("Skill_L");
                 });
 
+            modelBuilder.Entity("EntityLayer.Concrete.LessonEarningBatch", b =>
+                {
+                    b.Navigation("Payouts");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonGroup", b =>
+                {
+                    b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.LessonSession", b =>
+                {
+                    b.Navigation("History");
+
+                    b.Navigation("Participants");
+                });
+
             modelBuilder.Entity("EntityLayer.Concrete.Member", b =>
                 {
                     b.Navigation("MemberTeachers");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackage", b =>
+                {
+                    b.Navigation("Movements");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.MemberPackageGroup", b =>
+                {
+                    b.Navigation("MemberPackages");
+
+                    b.Navigation("TeacherAssignments");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.Option", b =>

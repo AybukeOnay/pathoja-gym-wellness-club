@@ -4,6 +4,7 @@ using BusinessLayer.DTOs.Contact;
 using BusinessLayer.DTOs.Teacher;
 using BusinessLayer.DTOs.User;
 using EntityLayer.Concrete;
+using PathojaPilatesProject.Models.Admin.Teacher;
 using PathojaPilatesProject.Models.Branch;
 using PathojaPilatesProject.Models.Contact;
 using PathojaPilatesProject.Models.Product;

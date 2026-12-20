@@ -1,0 +1,47 @@
+﻿<dialog id="quick-member-dialog" class="quick-member-dialog" aria-labelledby="quick-member-title">
+    <header class="quick-member-heading">
+        <h2 id="quick-member-title">Yeni Üye</h2>
+        <button type="button" data-quick-member-close aria-label="Pencereyi kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+
+    <form id="quick-member-form" asp-controller="Member" asp-action="QuickCreate" method="post" asp-antiforgery="true" novalidate>
+        @await Html.PartialAsync("_PartialMemberReferral",new PathojaPilatesProject.Models.Admin.Member.MemberReferralVM{Prefix="Member.",FieldClass="quick-member-field"})
+        <ul id="quick-member-errors" class="quick-member-errors" role="alert"></ul>
+        <div class="quick-member-grid">
+            <div class="quick-member-field">
+                <label for="quick-member-name">Ad <span>*</span></label>
+                <input id="quick-member-name" name="Member.Name" maxlength="100" autocomplete="given-name" />
+            </div>
+            <div class="quick-member-field">
+                <label for="quick-member-lastname">
+                    Soyad <span>*</span>
+                </label>
+                <input id="quick-member-lastname" name="Member.LastName" maxlength="100" autocomplete="family-name" />
+            </div>
+            <div class="quick-member-field">
+                <label for="quick-member-phone">Telefon</label>
+                <input id="quick-member-phone" name="Member.PhoneNumber" type="tel" maxlength="20" autocomplete="tel" />
+            </div>
+            <div class="quick-member-field">
+                <label for="quick-member-mail">E-posta</label>
+                <input id="quick-member-mail" name="Member.Mail" type="email" maxlength="120" autocomplete="email" />
+            </div>
+        </div>
+        <section id="quick-member-warning" class="quick-member-warning"  hidden>
+            <strong>Aynı ad ve soyadla kayıt bulundu.</strong>
+            <p>İletişim bilgilerini kontrol ederek mevcut üyeyi seçebilirsiniz.</p>
+            <div id="quick-member-matches"></div>
+            <label class="quick-member-confirm">
+                <input type="checkbox" name="ConfirmDifferentPerson" value="true" id="quick-member-confirm" />
+                Bu kişinin listedeki kayıtlardan farklı biri olduğunu
+                kontrol ettim; yeni kayıt oluştur.
+            </label>
+        </section>
+        <div class="quick-member-actions">
+            <button type="button" data-quick-member-close>Vazgeç</button>
+            <button type="submit" id="quick-member-submit">Üyeyi Oluştur ve Seç</button>
+        </div>
+    </form>
+</dialog>

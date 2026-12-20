@@ -23,13 +23,14 @@ namespace BusinessLayer.Mapping
                 .ForMember(dest => dest.Mail, opt => opt.MapFrom(src => src.User.Mail))
                 .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.User.PhoneNumber))
                 .ForMember(dest => dest.Image, opt => opt.MapFrom(src => src.Image))
+                .ForMember(dest => dest.Active, opt => opt.MapFrom(src => src.Active))
                 .AfterMap((src, dest) =>
                 {
                     dest.Categories = src.CategoryTeachers != null
                                     ? src.CategoryTeachers
                                         .Where(ct => ct.Category != null && ct.Category.Category_L != null)
                                         .Select(ct => ct.Category.Category_L
-                                        .FirstOrDefault(l => l.LanguageId == 1)?.Name) //TO - DO DİL DİNAMİK OLACAK
+                                        .FirstOrDefault(l => l.Language?.Code == "TR")?.Name) //TO - DO DİL DİNAMİK OLACAK
                                         .Where(name => !string.IsNullOrEmpty(name))
                                         .ToList()
                                     : new List<string>();

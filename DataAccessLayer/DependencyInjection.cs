@@ -22,7 +22,7 @@ namespace DataAccessLayer
             services.AddScoped<ICurrencyDal, EfCurrencyRepository>();
             services.AddScoped<ILanguageDal, EfLanguageRepository>();
             services.AddScoped<IMemberDal, EfMemberRepository>();
-            services.AddScoped<IMemberTeacherDal, EfMemberTeacherRepository>();
+            services.AddScoped<ILessonGroupDal, EfLessonGroupRepository>();
             services.AddScoped<IOptionDal, EfOptionRepository>();
             services.AddScoped<IPaymentDal, EfPaymentRepository>();
             services.AddScoped<IPaymentMethodDal, EfPaymentMethodRepository>();
@@ -33,7 +33,12 @@ namespace DataAccessLayer
             services.AddScoped<ITeacherDal, EfTeacherRepository>();
             services.AddScoped<IUserDal, EfUserRepository>();
             services.AddScoped<IContactDal, EfContactRepository>();
+            services.AddScoped<ILessonDal, EfLessonRepository>();
+            services.AddScoped<IMemberPackageGroupDal, EfMemberPackageGroupRepository>();
+            services.AddScoped<IMemberPackageAdjustmentDal, EfMemberPackageAdjustmentRepository>();
 
+            services.AddScoped<ILowLessonDal, EfLowLessonRepository>();
+            services.AddScoped<IReportDal, EfReportRepository>();
             return services;
         }
     }

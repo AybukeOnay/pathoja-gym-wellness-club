@@ -1,0 +1,58 @@
+@model BusinessLayer.DTOs.Reports.MemberActivityReportDto
+@using BusinessLayer.Concrete
+@using EntityLayer.Concrete
+@{ViewData["Title"]=Model.MemberName+" · Hareketler";Layout="~/Views/Shared/_AdminLayout.cshtml";
+var start=ReportManager.MonthStart(Model.Month);var max=Math.Max(1,Model.Days.Max(d=>Math.Max(d.Attended,d.AbsentCharge)));var maxTeacher=Math.Max(1,Model.Teachers.Select(t=>t.Count).DefaultIfEmpty(0).Max());
+string Local(DateTime date)=>TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(date,DateTimeKind.Utc),ReportManager.Zone).ToString("dd.MM.yyyy HH:mm");
+string Status(LessonStatus status)=>status switch{LessonStatus.Approved=>"Onaylandı",LessonStatus.Pending=>"Onay bekliyor",LessonStatus.Rejected=>"Reddedildi",_=>"İptal edildi"};
+}
+@section Styles{<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css"/><link rel="stylesheet" href="~/css/Admin/Reports/member-report-page.css" asp-append-version="true" />}
+<section class="member-report">
+    <a class="report-back" asp-controller="Member" asp-action="Index"><span aria-hidden="true">←</span> Üyelere dön</a>
+    <header class="report-heading"><h1>@Model.MemberName</h1></header>
+    <form asp-action="Index" method="get" class="report-filters" id="report-filter" data-report-filter>
+        <input type="hidden" name="memberId" value="@Model.MemberId" />
+        @await Html.PartialAsync("_PartialReportPeriod",new PathojaPilatesProject.Models.Admin.Common.ReportPeriodVM{Date=Model.Date,Daily=Model.Daily})
+        <button class="report-button" type="submit">Göster</button>
+        <div class="report-month-nav">
+        @if(start.Year>1900 || start.Month>1){<a class="report-button" asp-route-memberId="@Model.MemberId" asp-route-month="@start.AddMonths(-1).ToString("yyyy-MM")" asp-route-date="@(Model.Daily?Model.Date?.AddDays(-1).ToString("yyyy-MM-dd"):null)" asp-route-daily="@Model.Daily" aria-label="Önceki ay">←</a>}
+        @if(start.Year<2100 || start.Month<12){<a class="report-button" asp-route-memberId="@Model.MemberId" asp-route-month="@start.AddMonths(1).ToString("yyyy-MM")" asp-route-date="@(Model.Daily?Model.Date?.AddDays(1).ToString("yyyy-MM-dd"):null)" asp-route-daily="@Model.Daily" aria-label="Sonraki ay">→</a>}
+        </div>
+    </form>
+    <div class="report-stats">
+        <article><span>Katıldığı gün</span><strong>@Model.AttendedDays</strong></article>
+        <article><span>Onaylı katılım</span><strong>@Model.AttendedLessons <small>ders</small></strong></article>
+        <article><span>Onay bekleyen</span><strong>@Model.Pending <small>ders</small></strong></article>
+        <article><span>Toplam paket bakiyesi</span>@foreach(var total in Model.WalletTotals){<strong style="font-size:22px">@total.Amount.ToString("N2") <small>@total.Currency</small></strong>}@if(Model.WalletTotals.Count==0){<strong>0</strong>}</article>
+    </div>
+
+    <details class="report-card" style="margin-bottom:22px"><summary>Paketlere göre güncel bakiye</summary><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Paket</th><th>Şube</th><th>Kalan ders</th><th>Güncel ders birimi</th><th>Kalan bakiye</th></tr></thead><tbody>@foreach(var wallet in Model.Wallets){<tr><td>@wallet.PackageName</td><td>@wallet.BranchName</td><td>@wallet.RemainingLessons</td><td>@wallet.UnitPrice.ToString("N2") @wallet.Currency</td><td><strong>@wallet.Balance.ToString("N2") @wallet.Currency</strong></td></tr>}@if(Model.Wallets.Count==0){<tr><td colspan="5">Kalan paket bakiyesi bulunmuyor.</td></tr>}</tbody></table></div></details>
+    <div class="report-charts">
+        <section class="report-card"><h2>Günlere göre katılım</h2>
+            <div class="report-legend"><span>● Katıldığı ders</span><span>● Katılmadan hak düşülen</span></div>
+            <div class="report-chart-scroll"><svg viewBox="0 0 620 210" role="img" aria-label="@Model.MonthLabel günlük ders katılım grafiği" class="report-daily-chart">
+                <line x1="10" y1="175" x2="610" y2="175" stroke="#dfe4eb" />
+                @foreach(var day in Model.Days){var x=12+(day.Day-1)*19;var attended=day.Attended*140/max;var absent=day.AbsentCharge*140/max;
+                    <g>
+                    <rect x="@x" y="@(175-attended)" width="8" height="@attended" fill="#b1593f"><title>@day.Day. gün: @day.Attended katılım</title></rect>
+                    <rect x="@(x+8)" y="@(175-absent)" width="6" height="@absent" fill="#b8a096"><title>@day.Day. gün: @day.AbsentCharge katılmadan hak düşümü</title></rect>
+                    <text x="@(x+6)" y="195" font-size="9" text-anchor="middle" fill="#748297">@day.Day</text>
+                    </g>
+                }
+            </svg></div>
+            @if(Model.AttendedLessons==0 && Model.ChargedAbsences==0){<p class="report-empty-chart">Bu ay onaylanmış ders hareketi yok.</p>}
+        </section>
+        <section class="report-card"><h2>Eğitmenlere göre dersler</h2>
+            @foreach(var teacher in Model.Teachers){<div class="report-teacher-bar"><div><span>@teacher.Name</span><strong>@teacher.Count ders</strong></div><div class="report-bar-track"><span style="width:@((teacher.Count*100/maxTeacher).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span></div></div>}
+            @if(Model.Teachers.Count==0){<p class="report-empty-chart">Bu ay onaylı katılım yok.</p>}
+        </section>
+    </div>
+    <h2 class="report-list-title">Ders geçmişi</h2>
+    <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Ders tarihi</th><th>Eğitmen</th><th>Branş / Paket</th><th>Şube</th><th>Katılım</th><th>Ders hakkı</th><th>Durum</th></tr></thead><tbody>
+    @foreach(var item in Model.Items){<tr><td>@Local(item.StartTime)</td><td>@item.TeacherName</td><td><strong>@item.CategoryName</strong><small>@(item.PackageName??"Paket bağlantısı yok")</small>@if(item.IsException){<small>Katılım dışında hak düşme açıklaması var</small>}</td><td>@item.BranchName</td><td>@(item.Attended?(item.Status==LessonStatus.Approved?"Katıldı":"Katıldı olarak bildirildi"):"Katılmadı")</td><td>@(item.Charged?"−1 ders":item.Status==LessonStatus.Pending?"Onay bekliyor":item.Status==LessonStatus.Approved?"Hak hareketi kaydı yok":"Hak düşülmedi")</td><td><span class="report-status">@Status(item.Status)</span><a class="report-history-link" asp-controller="LessonApproval" asp-action="History" asp-route-id="@item.LessonId">İşlem geçmişi</a></td></tr>}
+    @if(Model.Items.Count==0){<tr><td colspan="7">Kayıt bulunamadı.</td></tr>}
+    </tbody></table></div>
+    @await Html.PartialAsync("PartialAdminPagination",new PathojaPilatesProject.Models.Admin.Common.AdminPaginationVM{Controller="MemberReport",ItemLabel="ders kaydı",PageNumber=Model.PageNumber,PageSize=10,TotalCount=Model.TotalCount,Filters=new(){["memberId"]=Model.MemberId.ToString(),["month"]=Model.Month,["date"]=Model.Date?.ToString("yyyy-MM-dd"),["daily"]=Model.Daily.ToString()}})
+</section>
+@section Scripts{<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script><script src="~/js/Admin/Reports/report-page-controls.js" asp-append-version="true"></script>}
+

@@ -15,15 +15,13 @@ namespace BusinessLayer.Concrete
     public class ProductPriceManager : IProductPriceService
     {
         private readonly IProductPriceDal _productPriceDal;
-        private readonly IBranchDal _branchDal;
         private readonly ICurrencyDal _currencyDal;
         private readonly ICampaignDal _campaignDal;
         private readonly IValidator<ProductPriceCreateDto> _createValidator;
 
-        public ProductPriceManager(IProductPriceDal productPriceDal ,IBranchDal branchDal, ICurrencyDal currencyDal, ICampaignDal campaignDal, IValidator<ProductPriceCreateDto> createValidator)
+        public ProductPriceManager(IProductPriceDal productPriceDal, ICurrencyDal currencyDal, ICampaignDal campaignDal, IValidator<ProductPriceCreateDto> createValidator)
         {
             _productPriceDal = productPriceDal;
-            _branchDal = branchDal;
             _currencyDal = currencyDal;
             _campaignDal = campaignDal;
             _createValidator = createValidator;
@@ -121,15 +119,29 @@ namespace BusinessLayer.Concrete
             throw PriceValidation(string.Empty, message);
         }
 
-        public async Task<ProductPriceListPageDto?> GetAdminPriceListAsync(int productId, int page = 1)
+        public async Task<ProductPriceListPageDto?> GetAdminPriceListAsync(int productId, int page = 1, int? branchId = null, int? featureId = null, bool showInactive = false, DateOnly? date = null)
         {
             var product =await _productPriceDal.GetProductForPriceListAsync(productId);
             if (product == null)
                 return null;
 
             const int pageSize = 10;
-            var result = await _productPriceDal.GetAdminPricesPageAsync(productId, page, pageSize);
+            featureId??=product.ProductFeatures.OrderBy(f=>f.Id).FirstOrDefault(f=>f.Active)?.Id??product.ProductFeatures.FirstOrDefault()?.Id??0;
+            var result = await _productPriceDal.GetAdminPricesPageAsync(productId, page, pageSize, branchId,featureId,showInactive,date);
+            var current = await _productPriceDal.GetCurrentPricesAsync(productId, branchId);
+            var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
 
+            var histories = new List<ProductPriceFeatureSummaryDto>();
+            foreach(var id in product.ProductFeatures.Select(f=>f.Id).Append(0))
+            {
+                var history=id==featureId?result:(items:new List<ProductPrice>(),totalCount:0,pageNumber:1);
+                var f=product.ProductFeatures.FirstOrDefault(x=>x.Id==id);
+                if(f==null && history.totalCount==0)continue;if(f!=null && !f.Active && !showInactive)continue;
+                histories.Add(new(){Id=id,Name=f==null?"Ders seçeneği eşleştirilmemiş":$"{f.ParticipantCount} kişi · {f.TotalLessonCount} ders · "+(f.IsCancellable==true?"İptalli":"İptalsiz")+(f.Active?"":" (Pasif seçenek)"),
+                    Page=history.pageNumber,TotalCount=history.totalCount,
+                    History=history.items.Select(MapPrice).ToList(),
+                    Tariffs=current.Where(p=>p.ProductFeatureId==id).Select(p=>p.Branch.Name+" · "+p.NetPrice.ToString("N2",culture)+" "+p.Currency.Code).ToList()});
+            }
             return new ProductPriceListPageDto
             {
                 ProductId = product.Id,
@@ -142,6 +154,7 @@ namespace BusinessLayer.Concrete
                 PageSize = pageSize,
                 TotalCount = result.totalCount,
 
+                Features = histories,
                 Items = result.items.Select(price => new ProductPriceListDto
                 {
                     Id = price.Id,
@@ -169,7 +182,7 @@ namespace BusinessLayer.Concrete
             if (product == null)
                 return null;
 
-            var branches = await _branchDal.GetAllAsync();
+            var branches = await _productPriceDal.GetBranchesForPriceAsync(product.CategoryId);
             var currencies = await _currencyDal.GetAllAsync();
             var campaigns = await _campaignDal.GetAvailableForPriceAsync(DateTime.UtcNow);
 
@@ -187,13 +200,10 @@ namespace BusinessLayer.Concrete
                     {
                         Id = feature.Id,
                         Text =
+                            $"{feature.ParticipantCount} kişi · " +
                             $"{feature.TotalLessonCount?.ToString() ?? "—"} ders · " +
-                            $"{feature.ProductHours?.ToString() ?? "—"} dk · " +
-                            (feature.IsCancellable.HasValue
-                                ? (feature.IsCancellable.Value
-                                    ? "İptal hakkı var"
-                                    : "İptal hakkı yok")
-                                : "İptal hakkı belirtilmemiş")
+                            
+                            (feature.IsCancellable.HasValue ? (feature.IsCancellable.Value ? "İptalli": "İptalsiz") : "İptal hakkı belirtilmemiş")
                     })
                     .ToList(),
 
@@ -234,6 +244,13 @@ namespace BusinessLayer.Concrete
             };
         }
 
+        private static ProductPriceListDto MapPrice(ProductPrice price)=>new()
+        {
+            Id=price.Id,ProductFeatureId=price.ProductFeatureId,TotalLessonCount=price.ProductFeature?.TotalLessonCount,
+            IsCancellable=price.ProductFeature?.IsCancellable,BranchName=price.Branch.Name,TeacherName=price.Teacher?.User?.Name,
+            CurrencyCode=price.Currency.Code,CampaignName=price.Campaign?.Campaign_L.FirstOrDefault(l=>l.Language?.Code=="TR")?.Name,
+            Price=price.Price,NetPrice=price.NetPrice,StartDate=price.PackagePriceStartDate,EndDate=price.PackagePriceEndDate,Active=price.Active
+        };
         private static decimal CalculateNetPrice(decimal normalPrice, Campaign campaign)
         {
             var hasPercentage = campaign.Discount.HasValue;

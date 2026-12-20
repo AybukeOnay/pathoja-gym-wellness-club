@@ -127,3 +127,5 @@
         flex: 1;
     }
 }
+
+.member-referral-select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d8dde4;border-radius:8px;background:#fff;color:inherit;font:inherit}.member-referral-select:focus{outline:2px solid #b1593f;outline-offset:2px}

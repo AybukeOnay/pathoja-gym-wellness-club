@@ -12,6 +12,7 @@ namespace BusinessLayer.ValidationRules.Product
     {
         public ProductCreateDtoValidator(IValidator<ProductFeatureCreateDto> featureValidator)
         {
+            RuleFor(x => x.BranchId).GreaterThan(0).WithMessage("Şube seçiniz.");
             RuleFor(x => x.CategoryId).GreaterThan(0).WithMessage("Kategori seçiniz.");
             RuleFor(x => x.Name)
                 .Cascade(CascadeMode.Stop)
@@ -35,7 +36,8 @@ namespace BusinessLayer.ValidationRules.Product
                         {
                             f.TotalLessonCount,
                             f.LessonDurationMinutes,
-                            f.IsCancellable
+                            f.IsCancellable,
+                            f.ParticipantCount
                         })
                         .Distinct()
                         .Count() == features.Count)

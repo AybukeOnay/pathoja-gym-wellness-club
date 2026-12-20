@@ -40,7 +40,7 @@ namespace BusinessLayer.Concrete
             if (branchId.HasValue)
             {
                 q = q.Where(c => c.CategoryBranches
-                                 .Any(cb => cb.BranchId == branchId.Value));
+                                 .Any(cb => cb.BranchId == branchId.Value && cb.Active && cb.Branch.Active));
             }
 
             // 5) DTO projeksiyonu (sadece gereken alanları al) + async materialize
@@ -65,11 +65,11 @@ namespace BusinessLayer.Concrete
 
                 // Branch.Name -> slug listesi (UI ile birebir uyum)
                 Branches = c.CategoryBranches
-                       .Select(cb => cb.Branch.Name)   // ✅ sadece Name
+                       .Where(cb => cb.Active && cb.Branch.Active).Select(cb => cb.Branch.Name)   // ✅ sadece Name
                        .ToList(),
 
                 BranchIds = c.CategoryBranches
-                 .Select(cb => cb.BranchId)
+                 .Where(cb => cb.Active && cb.Branch.Active).Select(cb => cb.BranchId)
                  .ToList(),
 
                 CategorySlug = c.Slug,
@@ -89,7 +89,7 @@ namespace BusinessLayer.Concrete
             if (branchId.HasValue)
             {
                 q = q.Where(c => c.CategoryBranches
-                                 .Any(cb => cb.BranchId == branchId.Value));
+                                 .Any(cb => cb.BranchId == branchId.Value && cb.Active && cb.Branch.Active));
             }
 
             var list = await q

@@ -1,0 +1,32 @@
+@model PathojaPilatesProject.Models.Admin.Member.LowLessonVM
+@{ ViewData["Title"] = "Dersi Azalan Üyeler"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"); }
+@section Styles { <link rel="stylesheet" href="~/css/Admin/LowLesson/low-lesson-page.css" asp-append-version="true" /> }
+<section class="low-lessons" data-preview-url="@Url.Action("Preview")" data-send-url="@Url.Action("Send")">
+    <header><h1>Dersi Azalan Üyeler</h1><p>Kalan hakkı azalan veya biten paketleri takip edin; seçtiğiniz üyelere toplu bilgi gönderin.</p></header>
+    <form asp-action="Index" method="get" class="low-filters">
+        <div><label asp-for="BranchId">Şubeler</label><select asp-for="BranchId" asp-items="Model.Branches"><option value="">Tüm şubeler</option></select></div>
+        <div><label asp-for="Threshold">En fazla kalan ders</label><input asp-for="Threshold" type="number" min="0" max="10" /></div>
+        <div><label asp-for="Search">Ad veya soyad</label><input asp-for="Search" maxlength="100" autocomplete="off" placeholder="Üye ara…" /></div>
+        <button class="low-button low-primary" type="submit">Sorgula</button><a asp-action="Index" class="low-button">Temizle</a>
+    </form>
+    <form id="low-send-form" method="post" asp-antiforgery="true" data-request-id="@Model.RequestId" data-branch="@Model.BranchId" data-threshold="@Model.Threshold" data-search="@Model.Search">
+        <label class="low-all"><input type="checkbox" id="low-all-filtered" /> Filtreye uyan tüm üyeleri seç (en fazla 200)</label>
+        <div class="low-table-wrap"><table><thead><tr><th><input type="checkbox" id="low-page-all" aria-label="Bu sayfadaki üyeleri seç" /></th><th>Üye</th><th>Azalan paketler</th><th>E-posta / Telefon</th><th>Son bildirim</th></tr></thead><tbody>
+            @foreach (var member in Model.Items) {
+                <tr><td><input type="checkbox" value="@member.Id" data-low-member aria-label="@member.Name seç" /></td><th scope="row">@member.Name</th><td><ul>@foreach (var package in member.Packages) { <li>@package</li> }</ul></td><td>@(member.Email ?? "—")<small>@(member.Phone ?? "—")</small></td><td>@(member.LastStatus ?? "Bildirim yok")@if (member.LastNotificationAt.HasValue) { <small>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(member.LastNotificationAt.Value, DateTimeKind.Utc), zone).ToString("dd.MM.yyyy HH:mm")</small> }</td></tr>
+            }
+            @if (Model.Items.Count == 0) { <tr><td colspan="5">Filtreye uygun üye bulunamadı.</td></tr> }
+        </tbody></table></div>
+        @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+        <div class="low-compose">
+            <div><label for="low-channel">Gönderim kanalı</label><select id="low-channel"><option value="1" disabled="@(!Model.EmailAvailable)">E-posta</option><option value="2" disabled="@(!Model.SmsAvailable)">SMS — @(Model.SmsAvailable ? "Hazır" : "Sağlayıcı bekleniyor")</option></select></div>
+            <div><label for="low-subject">Konu</label><input id="low-subject" maxlength="120" value="Ders paketiniz hakkında" /></div>
+            <div class="low-note"><label for="low-note">Bilgilendirme notu</label><textarea id="low-note" rows="3" maxlength="500">Paketinizi yenilemek veya bilgi almak için bizimle iletişime geçebilirsiniz.</textarea><small>Üye adı ve azalan paketlerin kalan dersleri mesaja otomatik eklenir.</small></div>
+            <p id="low-selection" role="status" aria-live="polite"></p>
+            <button type="button" id="low-preview-button" class="low-button low-primary" disabled="@(!Model.EmailAvailable && !Model.SmsAvailable)">Önizle</button>
+            <button type="button" id="low-refresh" class="low-button">Gönderim durumlarını yenile</button>
+        </div>
+    </form>
+</section>
+<dialog id="low-preview-dialog" aria-labelledby="low-preview-title"><header><h2 id="low-preview-title">Toplu gönderim önizlemesi</h2><button type="button" class="low-button" data-low-close aria-label="Kapat">×</button></header><div id="low-preview-body"></div><footer><button type="button" class="low-button" data-low-close>Vazgeç</button><button type="button" class="low-button low-primary" id="low-send-confirm">Gönderimi Başlat</button></footer></dialog>
+@section Scripts { <script src="~/js/Admin/LowLesson/low-lesson-page.js" asp-append-version="true"></script> }

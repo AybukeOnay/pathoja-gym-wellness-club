@@ -21,5 +21,11 @@ namespace DataAccessLayer.Concrete.EntityFramework
         {
             return await _context.User.FirstOrDefaultAsync(u => u.Mail == email);
         }
+
+        public async Task<bool> ExistsByEmailAsync(string email)
+        {
+            var normalized = email.Trim().ToLowerInvariant();
+            return await _context.User.AsNoTracking().AnyAsync(user => user.Mail.Trim().ToLower() == normalized);
+        }
     }
 }

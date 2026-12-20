@@ -40,7 +40,8 @@ namespace BusinessLayer.ValidationRules.Product
                         {
                             f.TotalLessonCount,
                             f.LessonDurationMinutes,
-                            f.IsCancellable
+                            f.IsCancellable,
+                            f.ParticipantCount
                         })
                         .Distinct()
                         .Count() == features.Count)

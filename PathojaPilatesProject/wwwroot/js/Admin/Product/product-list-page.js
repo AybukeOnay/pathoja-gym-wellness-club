@@ -4,6 +4,7 @@
 
     const form = document.getElementById("product-filter-form");
     const category = document.getElementById("product-category-filter");
+    const branch = document.getElementById("product-branch-filter");
     const groups = list.querySelectorAll(".product-row-group");
     const buttons = list.querySelectorAll("[data-product-action]");
     const status = document.getElementById("product-status-filter");
@@ -11,7 +12,7 @@
     let currentProductId = null;
 
     if (form) {
-        [category, status].filter(Boolean).forEach(function (select) {
+        [branch, category, status].filter(Boolean).forEach(function (select) {
             if (window.jQuery?.fn.select2) {
                 const dropdown = window.jQuery(select);
                 dropdown.select2({
@@ -29,6 +30,16 @@
             }
         });
     }
+
+    list.querySelectorAll("[data-product-features-toggle]").forEach(function (button) {
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const expanded = button.getAttribute("aria-expanded") !== "true";
+            button.setAttribute("aria-expanded", String(expanded));
+            button.closest(".product-row-group").querySelectorAll(".product-extra-feature")
+                .forEach(row => { row.hidden = !expanded; });
+        });
+    });
 
     function toggleProduct(group) {
         const id = Number(group.dataset.productId);
@@ -49,7 +60,9 @@
 
             button.disabled =
                 currentProductId === null ||
-                (action === "deactivate" && !isActive);
+                (
+                    (action === "deactivate" || action === "assignMembers") && !isActive
+                );
         });
     }
 
@@ -78,6 +91,9 @@
             if (action === "prices") {
                 const url = new URL(button.dataset.pricesUrl, window.location.origin);
                 url.searchParams.set("productId", String(currentProductId));
+                if (branch?.value) {
+                    url.searchParams.set("branchId", branch.value);
+                }
                 window.location.assign(url.toString());
                 return;
             }

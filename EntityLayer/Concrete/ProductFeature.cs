@@ -17,6 +17,8 @@ namespace EntityLayer.Concrete
         public int? TotalLessonCount { get; set; }
         public bool? IsCancellable { get; set; }       
         public bool Active { get; set; } = true;
+        public int ParticipantCount { get; set; } = 1;
+        public int Revision { get; set; }
 
         public ICollection<ProductPrice> ProductPrices { get; set; }
     }

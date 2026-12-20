@@ -11,6 +11,7 @@
     let loadController = null;
     let saving = false;
     let navigating = false;
+    let categoryController = null;
 
     function updateRemoveButtons() {
         const rows = body.querySelectorAll(".product-feature-row");
@@ -78,7 +79,30 @@
 
     function initializeForm() {
         initializeSelects();
+        const branch = body.querySelector("#create-product-branch");
+        if (branch) {
+            if (window.jQuery?.fn.select2) window.jQuery(branch).on("change.productBranch", loadCategories);
+            else branch.addEventListener("change", loadCategories);
+        }
         updateRemoveButtons();
+    }
+
+    async function loadCategories() {
+        const branch = body.querySelector("#create-product-branch"), category = body.querySelector("#create-product-category");
+        categoryController?.abort(); const controller = new AbortController(); categoryController = controller;
+        const submit = body.querySelector('[type="submit"]'); submit.disabled = true;
+        category.replaceChildren(new Option(branch.value ? "Kategoriler yükleniyor…" : "Önce şube seçiniz", "")); category.disabled = true;
+        const refresh = () => { if (window.jQuery?.fn.select2) window.jQuery(category).trigger("change.select2"); }; refresh();
+        if (!branch.value) { submit.disabled = false; return; }
+        try {
+            const url = new URL(branch.dataset.categoriesUrl, location.origin); url.searchParams.set("branchId", branch.value);
+            const response = await fetch(url, { signal: controller.signal, credentials: "same-origin" });
+            if (!response.ok || response.redirected) throw new Error("Kategoriler yüklenemedi. Lütfen şubeyi yeniden seçiniz.");
+            const items = await response.json(); if (controller.signal.aborted || !category.isConnected) return;
+            category.replaceChildren(new Option(items.length ? "Kategori seçiniz" : "Bu şubede paket eklenebilecek kategori yok", ""));
+            items.forEach(item => category.add(new Option(item.text, String(item.id)))); category.disabled = !items.length; refresh();
+        } catch (error) { if (error.name !== "AbortError") window.showAdminToast(error.message, "error"); }
+        finally { if (!controller.signal.aborted && submit.isConnected) submit.disabled = saving; }
     }
 
     function closePanel() {
@@ -103,12 +127,6 @@
 
         try {
             const url = new URL(createButton.dataset.createUrl, location.origin);
-            const selectedCategory = document.getElementById("product-category-filter")?.value;
-
-            if (selectedCategory) {
-                url.searchParams.set("categoryId", selectedCategory);
-            }
-
             const response = await fetch(url, {
                 signal: controller.signal,
                 credentials: "same-origin"
@@ -127,7 +145,7 @@
 
             body.innerHTML = html;
             initializeForm();            
-            body.querySelector('[name="Product.Name"]')?.focus();
+            body.querySelector('[name="Product.BranchId"]')?.focus();
 
         } catch (error) {
             if (
@@ -180,6 +198,7 @@
 
     panel.addEventListener("close", function () {
         destroySelects();
+        categoryController?.abort();
         loadController?.abort();
         document.body.classList.remove("admin-panel-open");
         createButton.focus();
@@ -230,7 +249,10 @@
                 throw new Error("Paket kaydedilemedi.");
             }
             navigating = true;
-            location.assign(result.redirectUrl);
+            const redirectUrl = new URL(result.redirectUrl, location.origin);
+            const branchId = form.querySelector('[name="Product.BranchId"]')?.value;
+            if (branchId) redirectUrl.searchParams.set("branchId", branchId);
+            location.assign(redirectUrl);
         } catch (error) {
             window.showAdminToast(
                 error instanceof TypeError ? "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin." : error.message,"error"

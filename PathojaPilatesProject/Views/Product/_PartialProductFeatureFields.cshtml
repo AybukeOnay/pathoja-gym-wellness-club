@@ -24,62 +24,59 @@
         @Html.ValidationMessage( $"{prefix}.TotalLessonCount", null, new { @class = "product-create-error" })
     </div>
 
+
+
     <div class="product-create-field">
-        <label for="@(idPrefix)-duration">Ders süresi — dk</label>
+        <label for="@(idPrefix)-cancel">İptal hakkı</label>
+
+        @Html.DropDownList($"{prefix}.IsCancellable", new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        {
+            new()
+            {
+                Text = "Seçiniz",
+                Value = "",
+                Selected = Model.IsCancellable == null
+            },
+            new()
+            {
+                Text = "Var",
+                Value = "true",
+                Selected = Model.IsCancellable == true
+            },
+            new()
+            {
+                Text = "Yok",
+                Value = "false",
+                Selected = Model.IsCancellable == false
+            }
+        },
+            new
+            {
+                id = $"{idPrefix}-cancel",
+                data_feature_field = "IsCancellable",
+                data_product_select = "true"
+            })
+
+        @Html.ValidationMessage($"{prefix}.IsCancellable",null,new { @class = "product-create-error" })
+    </div>
+
+    <div class="product-create-field">
+        <label for="@(idPrefix)-participants">Kişi sayısı <span class="required-mark">*</span></label>
 
         @Html.TextBox(
-                 $"{prefix}.LessonDurationMinutes",
-                 Model.LessonDurationMinutes,
+                 $"{prefix}.ParticipantCount",
+                 Model.ParticipantCount,
                  new
                  {
                      type = "number",
                      min = "1",
+                     max = "100",
                      step = "1",
-                     id = $"{idPrefix}-duration",
-                     data_feature_field = "LessonDurationMinutes"
+                     id = $"{idPrefix}-participants",
+                     data_feature_field = "ParticipantCount"
                  })
 
-        @Html.ValidationMessage( $"{prefix}.LessonDurationMinutes", null, new { @class = "product-create-error" })
-    </div>
-
-    @* DEĞİŞİKLİK: DropDownList parantezleri düzeltildi. *@
-    <div class="product-create-field">
-        <label for="@(idPrefix)-cancel">İptal hakkı</label>
-
-        @Html.DropDownList(
-                 $"{prefix}.IsCancellable",
-                 new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
-        {
-        new()
-        {
-        Text = "Seçiniz",
-        Value = "",
-        Selected = Model.IsCancellable == null
-        },
-        new()
-        {
-        Text = "Var",
-        Value = "true",
-        Selected = Model.IsCancellable == true
-        },
-        new()
-        {
-        Text = "Yok",
-        Value = "false",
-        Selected = Model.IsCancellable == false
-        }
-        },
-                 new
-                 {
-                     id = $"{idPrefix}-cancel",
-                     data_feature_field = "IsCancellable",
-                     data_product_select = "true"
-                 })
-
-        @Html.ValidationMessage(
-                 $"{prefix}.IsCancellable",
-                 null,
-                 new { @class = "product-create-error" })
+        @Html.ValidationMessage($"{prefix}.ParticipantCount",null,new { @class = "product-create-error" })
     </div>
 
     <button type="button" class="product-feature-remove" data-remove-feature aria-label="Ders seçeneğini kaldır">

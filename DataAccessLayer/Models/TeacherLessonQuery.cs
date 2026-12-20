@@ -1,0 +1,1 @@
+namespace DataAccessLayer.Models;public class TeacherLessonQuery{public int? BranchId{get;set;}public int? CategoryId{get;set;}public DateOnly? From{get;set;}public DateOnly? To{get;set;}public EntityLayer.Concrete.LessonStatus? Status{get;set;}}

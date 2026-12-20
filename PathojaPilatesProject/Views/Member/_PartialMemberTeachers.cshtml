@@ -1,0 +1,60 @@
+﻿@model BusinessLayer.DTOs.Member.Admin.MemberTeacherAssignmentDto
+
+<form asp-controller="Member" asp-action="AssignTeachers" method="post" asp-antiforgery="true" id="member-teachers-form" class="member-teachers-form" nnovalidate>
+    <input asp-for="MemberId" type="hidden" />
+    <div class="member-teachers-context">
+        <span>Üye Adı:</span>
+        <strong>@Model.MemberName</strong>
+    </div>
+    <div asp-validation-summary="ModelOnly" class="member-teachers-error"></div>
+    @if (!Model.MemberActive)
+    {
+        <p class="member-teachers-info">
+            Üye pasif durumda. Atamalar saklanır ancak üye,
+            aktif hale gelmeden ders seçeneklerinde görünmez.
+        </p>
+    }
+
+    <div class="member-teachers-search">
+        <label for="member-teacher-search">Eğitmen ara</label>
+        <input type="text" id="member-teacher-search" placeholder="Ad veya soyad yazın…" autocomplete="off" />
+    </div>
+    <div class="member-teachers-list" role="group" aria-label="Üyeye atanacak eğitmenler">
+
+        @foreach (var teacher in Model.Options)
+        {
+            <label class="member-teacher-option" data-teacher-option data-search-name="@teacher.Name">
+                <input type="checkbox" name="TeacherIds" value="@teacher.Id" checked="@Model.TeacherIds.Contains(teacher.Id)" />
+                <span>
+                    @teacher.Name
+                    @if (!teacher.CanUse)
+                    {
+                        <small>Pasif veya eğitmen giriş yetkisi yok</small>
+                    }
+                </span>
+            </label>
+        }
+    </div>
+
+    <p class="member-teachers-empty" id="member-teachers-empty" hidden>
+        Uygun eğitmen bulunamadı.
+    </p>
+
+    <div class="member-teachers-selection">
+        <span id="member-teachers-count" role="status"></span>
+        <button type="button" id="member-teachers-clear" class="member-teachers-clear">Seçimleri temizle</button>
+    </div>
+
+    <span asp-validation-for="TeacherIds" class="member-teachers-error"></span>
+
+    <p class="member-teachers-info">
+        Birden fazla eğitmen seçebilirsiniz.
+        Seçimini kaldırdığınız eğitmenin ataması pasife alınır.
+        Geçmiş ders kayıtları değişmez.
+    </p>
+
+    <div class="member-teachers-actions">
+        <button type="button" class="member-action-button" data-member-teachers-close>Vazgeç</button>
+        <button type="submit" class="member-action-button member-action-primary" disabled>Kaydet</button>
+    </div>
+</form>

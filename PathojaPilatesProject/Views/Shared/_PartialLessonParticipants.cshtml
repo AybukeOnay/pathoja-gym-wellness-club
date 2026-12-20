@@ -1,0 +1,22 @@
+@model BusinessLayer.DTOs.Lesson.Teacher.TeacherLessonOptionsDto
+@{
+    var snapshot=ViewData["SelectedPackageSnapshotId"] as int?;
+    var attended=ViewData["AttendedPackageIds"] as List<int>??new();
+    var absent=ViewData["AbsentPackageIds"] as List<int>??new();
+    var metadata=System.Text.Json.JsonSerializer.Serialize(Model,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+}
+<div class="lesson-field"><label for="lesson-package-select">Verilen ders / paket <span>*</span></label>
+    <select name="Lesson.PackageSnapshotId" id="lesson-package-select" data-package-select data-lesson-select><option value="">Önce şube ve branş seçiniz</option>@foreach(var option in Model.Packages){<option value="@option.Id" selected="@(option.Id==snapshot)">@option.Text</option>}</select>
+    @Html.ValidationMessage("Lesson.PackageSnapshotId",null,new{@class="lesson-error"})
+</div>
+<div class="lesson-field"><label for="lesson-attended-packages">Derse katılan üyeler <span>*</span></label>
+    <select name="Lesson.AttendedPackageIds" id="lesson-attended-packages" multiple data-attended-packages data-lesson-select>@foreach(var option in Model.MemberPackages){<option value="@option.Id" selected="@attended.Contains(option.Id)">@option.Text</option>}</select>
+    @Html.ValidationMessage("Lesson.AttendedPackageIds",null,new{@class="lesson-error"})
+</div>
+<div class="lesson-field" data-absent-field><label for="lesson-absent-packages">Katılmadı; iptalsiz paketinden hak düşülsün</label>
+    <select name="Lesson.AbsentPackageIds" id="lesson-absent-packages" multiple data-absent-packages data-lesson-select>@foreach(var option in Model.MemberPackages){<option value="@option.Id" selected="@absent.Contains(option.Id)">@option.Text</option>}</select>
+    @Html.ValidationMessage("Lesson.AbsentPackageIds",null,new{@class="lesson-error"})
+</div>
+<div class="lesson-field" data-absence-reason-field><label for="lesson-exception-reason">Katılmayan üyeden hak düşme açıklaması <span>*</span></label><textarea name="Lesson.ExceptionReason" id="lesson-exception-reason" maxlength="500" rows="3">@ViewData["ExceptionReason"]</textarea>@Html.ValidationMessage("Lesson.ExceptionReason",null,new{@class="lesson-error"})</div>
+<p class="lesson-info" data-charge-preview role="status" aria-live="polite"></p>
+<script type="application/json" data-lesson-package-options>@Html.Raw(metadata)</script>

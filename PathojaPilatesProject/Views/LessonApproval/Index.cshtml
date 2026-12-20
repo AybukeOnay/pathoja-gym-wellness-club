@@ -1,0 +1,161 @@
+﻿@model PathojaPilatesProject.Models.Admin.Lesson.LessonApprovalListVM
+
+@{
+    ViewData["Title"] = "Ders Onayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string LocalDate(DateTime value) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(value, DateTimeKind.Utc), zone).ToString("dd.MM.yyyy HH:mm");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/Lesson/lesson-approval-page.css" asp-append-version="true" />
+}
+
+<section class="lesson-approval">
+    <header class="approval-heading">
+        <h1>Ders Onayları</h1>
+        <p>Dersleri inceleyin; onay, ret, gerekçeli düzeltme ve işlem geçmişini yönetin.</p>
+    </header>
+
+    <form asp-action="Index" method="get" id="approval-filter-form" class="approval-filters">
+        <div class="approval-filter-field">
+            <label asp-for="TeacherId">Eğitmen</label>
+            <select asp-for="TeacherId" asp-items="Model.Teachers" id="approval-teacher">
+                <option value="">Tüm eğitmenler</option>
+            </select>
+        </div>
+        <div class="approval-filter-field">
+            <label asp-for="Status">Durum</label>
+            <select asp-for="Status" id="approval-status">
+                <option value="pending">Onay bekliyor</option>
+                <option value="approved">Onaylandı</option>
+                <option value="rejected">Reddedildi</option>
+                <option value="cancelled">İptal edildi</option>
+                <option value="all">Tümü</option>
+            </select>
+        </div>
+        <a asp-action="Index" class="approval-button">Temizle</a>
+    </form>
+
+    <form id="lesson-approval-form" asp-action="Approve" method="post" asp-antiforgery="true">
+        @if (Model.Items.Count == 0)
+        {
+            <p class="approval-empty"> Seçilen filtreye ait ders bulunmuyor. </p>
+        }
+
+        @foreach (var group in Model.Items.GroupBy(item => item.TeacherId))
+        {
+            <section class="approval-group">
+                <header class="approval-group-heading">
+                    <label class="approval-group-select">
+                        <input type="checkbox" disabled="@(!group.Any(x => x.CanApprove))" data-group-check aria-label="Bu eğitmenin sayfada görünen derslerini seç" />
+                        <span>@group.First().TeacherName</span>
+                    </label>
+
+                    <span class="approval-group-count">Bu sayfada @group.Count() ders</span>
+                </header>
+                <div class="approval-table-wrapper">
+                    <table class="approval-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Seç</th>
+                                <th scope="col">Ders tarihi</th>
+                                <th scope="col">Şube / Branş</th>
+                                <th scope="col">Üyeler / Hak düşülecek paketler</th>
+                                <th scope="col">Süre</th>
+                                <th scope="col">Kayıt tarihi</th>
+                                <th scope="col">Not / Son işlem gerekçesi</th>
+                                <th scope="col">Durum / İşlemler</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var lesson in group)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" disabled="@(!lesson.CanApprove)" data-lesson-check data-id="@lesson.Id" data-revision="@lesson.Revision" aria-label="@($"{LocalDate(lesson.StartTime)} tarihli dersi seç")" />
+                                    </td>
+
+                                    <td>@LocalDate(lesson.StartTime)</td>
+                                    <td>
+                                        <strong>@lesson.CategoryName</strong>
+                                        <small>@lesson.BranchName</small>
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(lesson.PackageName)) { <strong>@lesson.PackageName</strong> }
+                                        <ul class="approval-members">
+                                            @if (lesson.PackageCharges.Count > 0) {
+                                                @foreach (var charge in lesson.PackageCharges) {
+                                                    <li><strong>@charge.MemberName</strong>
+                                                        <small>@charge.PackageName · Şu an kalan: <span class="@(charge.RemainingLessons <= 2 ? "approval-low-rights" : "")">@charge.RemainingLessons ders</span></small>
+                                                        @if (!charge.Attended) { <small>Katılmadı; grup kuralı gereği hak işlenir.</small> }
+                                                        @if (lesson.CanReject) { <small>Onayda 1 ders düşülecek.</small> }
+                                                    </li>
+                                                }
+                                            } else { @foreach (var name in lesson.MemberNames) { <li>@name</li> } }
+                                        </ul>
+                                    </td>
+                                    <td>@((int)(lesson.EndTime - lesson.StartTime).TotalMinutes) dk</td>
+                                    <td>@LocalDate(lesson.CreatedAt)</td>
+                                    <td class="approval-note">
+                                        @if (lesson.IsException) { <strong>İstisna ders</strong><p>@lesson.ExceptionReason</p> }
+                                        @(string.IsNullOrWhiteSpace(lesson.Notes) ? "—" : lesson.Notes)
+                                        @if (!string.IsNullOrWhiteSpace(lesson.LastReason))
+                                        {
+                                            <small><strong>Son işlem gerekçesi:</strong> @lesson.LastReason</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <strong>@lesson.StatusText</strong>
+                                        @if (!string.IsNullOrWhiteSpace(lesson.ApprovalWarning)) { <small class="approval-warning">@lesson.ApprovalWarning</small> }
+                                        <div class="approval-row-actions">
+                                            <a asp-action="History" asp-route-id="@lesson.Id" class="approval-button">Geçmiş</a>
+                                            @if (lesson.CanReject)
+                                            {
+                                                <button type="button" class="approval-button" data-reason-action
+                                                        data-url="@Url.Action("Reject")" data-id="@lesson.Id"
+                                                        data-revision="@lesson.Revision" data-title="Dersi Reddet">
+                                                    Reddet
+                                                </button>
+                                            }
+                                            @if (lesson.CanCorrect)
+                                            {
+                                                <a asp-action="Correct" asp-route-id="@lesson.Id" class="approval-button">Onaylı Kaydı Düzelt</a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+
+        @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+
+        <div class="approval-actions">
+            <span id="approval-selection-count" role="status" aria-live="polite">Ders seçilmedi</span>
+            <div class="approval-action-buttons">
+                <button type="button" id="approval-refresh" class="approval-button" hidden>Listeyi Yenile</button>
+                <button type="submit" id="approval-submit" class="approval-button approval-primary" disabled>
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    Seçilenleri Onayla
+                </button>
+            </div>
+        </div>
+        <p class="approval-help">Seçim kutuları yalnızca bu sayfada görünen dersleri kapsar. Haklar yalnızca onaydan sonra, yukarıda gösterilen paketlerden düşer. İstisna dersinde yalnızca seçilen kişilerin paketleri işlenir. Onaylanan dersler eğitmen tarafından düzenlenemez.</p>
+    </form>
+</section>
+
+@await Html.PartialAsync("_PartialLessonReasonDialog")
+
+@section Scripts {
+    <script src="~/js/Admin/Lesson/lesson-reason-dialog.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/Lesson/lesson-approval-page.js" asp-append-version="true"></script>
+}

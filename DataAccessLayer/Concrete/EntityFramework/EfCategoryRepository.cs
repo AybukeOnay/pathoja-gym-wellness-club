@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace DataAccessLayer.Concrete.EntityFramework
 {
-    public class EfCategoryRepository : GenericRepository<Category>, ICategoryDal
+    public partial class EfCategoryRepository : GenericRepository<Category>, ICategoryDal
     {
         public EfCategoryRepository(AppDbContext context) : base(context)
         {

@@ -18,18 +18,19 @@ namespace PathojaPilatesProject.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int productId, int page = 1)
+        public async Task<IActionResult> Index(int productId, int page = 1, int? branchId = null, int? featureId = null, bool showInactive = false, DateOnly? date = null)
         {
-            if (!ModelState.IsValid || productId <= 0)
+            if (!ModelState.IsValid || productId <= 0 || branchId is <= 0)
                 return BadRequest("Geçersiz paket bilgisi.");
 
-            var result = await _productPriceService.GetAdminPriceListAsync(productId, page);
+            var result = await _productPriceService.GetAdminPriceListAsync(productId, page, branchId, featureId,showInactive,date);
 
             if (result == null)
                 return NotFound();
 
             var model = new ProductPriceListVM
             {
+                BranchId = branchId,
                 Prices = result,
                 Pagination = new AdminPaginationVM
                 {
@@ -41,7 +42,8 @@ namespace PathojaPilatesProject.Controllers
                     TotalCount = result.TotalCount,
                     Filters = new Dictionary<string, string?>
                     {
-                        ["productId"] = productId.ToString()
+                        ["productId"] = productId.ToString(),
+                        ["branchId"] = branchId?.ToString()
                     }
                 }
             };
@@ -50,9 +52,9 @@ namespace PathojaPilatesProject.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> AddPrice(int productId)
+        public async Task<IActionResult> AddPrice(int productId, int? branchId = null)
         {
-            if (!ModelState.IsValid || productId <= 0)
+            if (!ModelState.IsValid || productId <= 0 || branchId is <= 0)
                 return BadRequest("Geçersiz paket bilgisi.");
 
             var options = await _productPriceService.GetCreateOptionsAsync(productId);
@@ -60,10 +62,18 @@ namespace PathojaPilatesProject.Controllers
             if (options == null)
                 return NotFound();
 
+            ViewData["BranchId"] = branchId;
+            if (branchId.HasValue)
+            {
+                options.Branches = options.Branches.Where(branch => branch.Id == branchId.Value).ToList();
+                if (options.Branches.Count == 0)
+                    return BadRequest("Bu kategori seçilen şubede sunulmuyor.");
+            }
+
             if (!options.CanDefinePrice)
                 return BadRequest("Bu paket için fiyat tanımlanamıyor.");
 
-            var model = new ProductPriceCreateVM
+            var model = new TeacherListVM
             {
                 Price = new()
                 {
@@ -86,10 +96,15 @@ namespace PathojaPilatesProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddPrice([FromBody] ProductPriceCreateVM? model)
+        public async Task<IActionResult> AddPrice([FromBody] TeacherListVM? model, [FromQuery] int? branchId = null)
         {
             if (model?.Price == null || model.Price.ProductId <= 0)
                 return BadRequest("Geçersiz paket bilgisi.");
+
+            ViewData["BranchId"] = branchId;
+            if (branchId is <= 0) return BadRequest("Geçersiz şube bilgisi.");
+            if (branchId.HasValue && model.Price.BranchId != branchId.Value)
+                ModelState.AddModelError("Price.BranchId", "Fiyat, seçilen şube için tanımlanmalıdır.");
 
             if (ModelState.IsValid)
             {
@@ -104,6 +119,7 @@ namespace PathojaPilatesProject.Controllers
                         redirectUrl = Url.Action(nameof(Index), new
                         {
                             productId = model.Price.ProductId,
+                            branchId = model.Price.BranchId,
                             page = 1
                         })
                     });
@@ -122,6 +138,9 @@ namespace PathojaPilatesProject.Controllers
 
             if (options == null)
                 return NotFound();
+
+            if (branchId.HasValue)
+                options.Branches = options.Branches.Where(branch => branch.Id == branchId.Value).ToList();
 
             model.Options = options;
             Response.StatusCode = StatusCodes.Status422UnprocessableEntity;

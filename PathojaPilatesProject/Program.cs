@@ -43,6 +43,7 @@ builder.Services.Configure<MailSettings>(
 
 builder.Services.AddScoped<IMailService, SmtpMailService>();
 builder.Services.AddScoped<IMemberExcelService, MemberExcelService>();
+builder.Services.AddScoped<PathojaPilatesProject.Filters.ActiveTeacherFilter>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opt =>
@@ -56,6 +57,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddMemoryCache();
+
+
+builder.Services.AddScoped<CoreLayer.Utilities.Sms.ISmsService, PathojaPilatesProject.Services.Sms.UnconfiguredSmsService>();
+builder.Services.AddScoped<PathojaPilatesProject.Services.Notifications.LessonNotificationDelivery>();
+builder.Services.AddHostedService<PathojaPilatesProject.Services.Notifications.LessonNotificationWorker>();
 
 var app = builder.Build();
 

@@ -11,6 +11,10 @@ namespace EntityLayer.Concrete
     {
         public int Id { get; set; }
 
+        public int? ReferredByTeacherId { get; set; }
+        public Teacher? ReferredByTeacher { get; set; }
+        public DateTime? ReferralRecordedAt { get; set; }
+
         public int? UserId { get; set; }
         public User? User { get; set; }
 

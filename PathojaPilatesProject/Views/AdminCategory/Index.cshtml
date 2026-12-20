@@ -1,0 +1,35 @@
+@model PathojaPilatesProject.Models.Admin.Category.CategoryAdminListVM
+@{ViewData["Title"]="Kategoriler";Layout="~/Views/Shared/_AdminLayout.cshtml";}
+@section Styles {
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+<link rel="stylesheet" href="~/css/Admin/Category/category-list-page.css" asp-append-version="true" />
+}
+<section class="category-admin" data-category-admin data-create-url="@Url.Action("Create")" data-edit-url="@Url.Action("Edit")" data-deactivate-url="@Url.Action("Deactivate")">
+    <header class="category-heading"><h1>Kategoriler</h1><p>Kategorileri ve hangi şubelerde sunulduklarını tek yerden yönetin.</p></header>
+    <form asp-action="Index" method="get" class="category-filters" id="category-filter-form">
+        <div class="category-field"><label asp-for="Search">Kategori adı</label><input asp-for="Search" maxlength="100" placeholder="Kategori ara…" autocomplete="off" /></div>
+        <div class="category-field"><label asp-for="BranchId">Şube</label><select asp-for="BranchId" asp-items="Model.Branches"><option value="">Tüm şubeler</option></select></div>
+        <div class="category-field"><label asp-for="Status">Durum</label><select asp-for="Status"><option value="all">Tümü</option><option value="active">Aktif</option><option value="inactive">Pasif</option></select></div>
+        <a asp-action="Index" class="category-button" data-clear-filter>Temizle</a>
+        <span data-filter-feedback role="status" aria-live="polite"></span>
+    </form>
+    <div id="category-list-results" aria-busy="false">@await Html.PartialAsync("_PartialCategoryList",Model)</div>
+    <div class="category-actions">
+        <button type="button" class="category-button category-primary" data-category-create><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni Kategori</button>
+        <button type="button" class="category-button" data-category-edit disabled><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Düzenle</button>
+        <button type="button" class="category-button" data-category-deactivate disabled><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Pasife Al</button>
+    </div>
+    <form id="category-token-form" method="post" asp-antiforgery="true"></form>
+</section>
+<dialog id="category-edit-panel" class="admin-sidepanel" aria-labelledby="category-panel-title">
+    <header class="admin-sidepanel-header"><h2 id="category-panel-title">Kategori</h2><button type="button" class="admin-sidepanel-close" data-category-close aria-label="Paneli kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+    <div id="category-panel-body" class="admin-sidepanel-body"></div>
+</dialog>
+<dialog id="category-deactivate-dialog" class="category-confirm" aria-labelledby="category-confirm-title">
+    <h2 id="category-confirm-title">Kategoriyi pasife al</h2><p><strong data-confirm-name></strong> kategorisini pasife almak istiyor musunuz?</p>
+    <div class="category-panel-actions"><button type="button" class="category-button" data-confirm-cancel>Vazgeç</button><button type="button" class="category-button category-primary" data-confirm-deactivate>Pasife Al</button></div>
+</dialog>
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+<script src="~/js/Admin/Category/category-list-page.js" asp-append-version="true"></script>
+}

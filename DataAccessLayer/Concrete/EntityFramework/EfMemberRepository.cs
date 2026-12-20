@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace DataAccessLayer.Concrete.EntityFramework
 {
-    public class EfMemberRepository : GenericRepository<Member>, IMemberDal
+    public partial class EfMemberRepository : GenericRepository<Member>, IMemberDal
     {
         public EfMemberRepository(AppDbContext context) : base(context)
         {
@@ -23,18 +23,9 @@ namespace DataAccessLayer.Concrete.EntityFramework
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var escaped = search.Trim()
-                    .Replace("\\", "\\\\")
-                    .Replace("%", "\\%")
-                    .Replace("_", "\\_");
-
+                var escaped = search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
                 var pattern = "%" + escaped + "%";
-
-                query = query.Where(m =>
-                    EF.Functions.ILike(
-                        m.Name + " " + m.LastName,
-                        pattern,
-                        "\\"));
+                query = query.Where(m => EF.Functions.ILike(m.Name + " " + m.LastName, pattern, "\\"));
             }
 
             if (active.HasValue)
@@ -47,15 +38,9 @@ namespace DataAccessLayer.Concrete.EntityFramework
         {
             pageSize = Math.Clamp(pageSize, 1, 100);
             var query = BuildFilteredQuery(search, active);
-
             var totalCount = await query.CountAsync();
-
-            var totalPages = Math.Max(
-                1,
-                (int)Math.Ceiling(totalCount / (double)pageSize));
-
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
             pageNumber = Math.Clamp(pageNumber, 1, totalPages);
-
             var items = await query
                 .OrderBy(m => m.Name)
                 .ThenBy(m => m.LastName)
@@ -74,6 +59,42 @@ namespace DataAccessLayer.Concrete.EntityFramework
                 .OrderBy(m => m.Name)
                 .ThenBy(m => m.LastName)
                 .ThenBy(m => m.Id)
+                .ToListAsync();
+        }
+
+        public async Task<List<MemberPackage>> GetPackageBalancesAsync(List<int> memberIds)
+        {
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")));
+            return await _context.MemberPackage.AsNoTracking()
+                .Where(package => package.State==0 && memberIds.Contains(package.MemberId) && package.TotalLessonCount > package.UsedLessonCount &&
+                    package.StartDate <= today && (!package.EndDate.HasValue || package.EndDate.Value >= today) &&
+                    package.MemberPackageGroup.Product.Active && package.MemberPackageGroup.Product.Category.Active && package.MemberPackageGroup.Branch.Active)
+                .Include(package => package.MemberPackageGroup).Include(p=>p.Movements.OrderByDescending(m=>m.Revision).Take(1))
+                .OrderByDescending(package => package.StartDate).ThenByDescending(package => package.Id)
+                .ToListAsync();
+        }
+
+        public async Task<List<Member>> GetSameNameMembersAsync(string name, string lastName)
+        {
+            static string Escape(string value) => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+       
+            var namePattern = Escape(name.Trim());
+            var lastNamePattern = Escape(lastName.Trim());
+            
+            return await _context.Member
+                .AsNoTracking()
+                .Where(member =>
+                    EF.Functions.ILike(
+                        member.Name.Trim(),
+                        namePattern,
+                        "\\") &&
+                    EF.Functions.ILike(
+                        member.LastName.Trim(),
+                        lastNamePattern,
+                        "\\"))
+                .OrderByDescending(member => member.Active)
+                .ThenBy(member => member.Id)
+                .Take(10)
                 .ToListAsync();
         }
     }

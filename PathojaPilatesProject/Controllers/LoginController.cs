@@ -14,11 +14,13 @@ namespace PathojaPilatesProject.Controllers
     {
         private readonly IUserService _userService;
         private readonly IMapper _mapper;
+        private readonly ITeacherService _teacherService;
 
-        public LoginController(IUserService userService, IMapper mapper)
+        public LoginController(IUserService userService, IMapper mapper,ITeacherService teacherService)
         {
             _userService = userService;
             _mapper = mapper;
+            _teacherService = teacherService;
         }
 
         //Yeni Kayıt
@@ -67,9 +69,9 @@ namespace PathojaPilatesProject.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            var dto = _mapper.Map<LoginDto>(model);
-            
+            var dto = _mapper.Map<LoginDto>(model); 
             var checkUser = await _userService.CheckUserAsync(dto.Email, dto.Password);
+
             if (!checkUser)
             {
                 ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
@@ -91,6 +93,17 @@ namespace PathojaPilatesProject.Controllers
                 _ => "Member"
             };
 
+            if (roleName == "Teacher")
+            {
+                var teacherId = await _teacherService.GetActiveTeacherIdByUserIdAsync(user.Id);
+
+                if (!teacherId.HasValue)
+                {
+                    ModelState.AddModelError(string.Empty,"Aktif eğitmen kaydınız bulunmuyor.");
+                    return View(model);
+                }
+            }
+
             var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -99,14 +112,10 @@ namespace PathojaPilatesProject.Controllers
                     new Claim(ClaimTypes.Role, roleName)
                 };
 
-            var identity = new ClaimsIdentity(
-                claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,principal,
                 new AuthenticationProperties
                 {
                     IsPersistent = model.RememberMe,
@@ -115,16 +124,13 @@ namespace PathojaPilatesProject.Controllers
                 });
 
             if (roleName == "Admin")
-                return RedirectToAction("Index", "Teacher");
+                return RedirectToAction("Index", "Institution");
 
             if (roleName == "Teacher")
-                return RedirectToAction("Index", "Profile");
+                return RedirectToAction("Index", "TeacherLesson");
 
             if (roleName == "Member")
                 return RedirectToAction("Index", "Profile");
-
-            //if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            //    return Redirect(returnUrl);
 
             return RedirectToAction("Index", "Home");
         }
@@ -134,10 +140,16 @@ namespace PathojaPilatesProject.Controllers
         [ValidateAntiForgeryToken]                  
         public async Task<IActionResult> Logout()
         {
-            //HttpContext.Session?.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult Denied()
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            return View();
+        }
     }
 }

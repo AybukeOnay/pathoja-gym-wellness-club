@@ -34,12 +34,12 @@ namespace PathojaPilatesProject.Services.Mail
                 DeliveryMethod = SmtpDeliveryMethod.Network,
                 UseDefaultCredentials = false,      // ÖNEMLİ
                 Credentials = new NetworkCredential(
-            _settings.UserName,             // aybuke.onay7@gmail.com
-            _settings.Password              // gsrdwgvogyvvrif
+            _settings.UserName,
+            _settings.Password
         )
             };
 
-                await smtp.SendMailAsync(message);
+                await smtp.SendMailAsync(message, cancellationToken);
 
         }
     }

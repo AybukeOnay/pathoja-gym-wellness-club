@@ -1,0 +1,7 @@
+@model BusinessLayer.DTOs.Member.Admin.MemberPackageBalanceDto
+<div class="member-package-balance @(Model.IsLow ? "is-low" : null) @(Model.Expired ? "is-expired" : null)">
+    <div><span class="member-package-title">@Model.PackageName</span><small>@Model.BranchName · @Model.ParticipantCount kişilik</small></div>
+    <div class="member-package-count"><strong>@Model.Remaining / @Model.Total ders</strong><small>Bakiye: @Model.Balance.ToString("N2") @Model.Currency</small>
+    </div>
+</div>
+

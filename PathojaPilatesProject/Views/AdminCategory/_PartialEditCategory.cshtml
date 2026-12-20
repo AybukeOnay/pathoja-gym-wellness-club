@@ -1,0 +1,15 @@
+@model PathojaPilatesProject.Models.Admin.Category.CategoryAdminEditVM
+<form asp-action="Save" method="post" asp-antiforgery="true" id="category-edit-form" class="category-edit-form" novalidate>
+    <input asp-for="Category.Id" type="hidden" /><input asp-for="Category.Version" type="hidden" />
+    <div asp-validation-summary="All" class="category-error" role="alert"></div>
+    <span asp-validation-for="Category.Version" class="category-error"></span>
+    <div class="category-field"><label asp-for="Category.Name">Kategori adı <span class="category-required">*</span></label><input asp-for="Category.Name" maxlength="100" autocomplete="off" /><span asp-validation-for="Category.Name" class="category-error"></span></div>
+    @if(Model.Category.HasSales){<p class="category-lock-note">Bu kategoride veya alt kategorilerinde paket satışı var. İsim değiştirilebilir ve ek şube seçilebilir; üst kategori ile mevcut şube bağlantıları korunur.</p><input name="Category.ParentCategoryId" type="hidden" value="@Model.Category.ParentCategoryId" />}
+    <div class="category-field"><label asp-for="Category.ParentCategoryId">Üst kategori</label><select asp-for="Category.ParentCategoryId" asp-items="Model.Parents" data-category-select disabled="@Model.Category.HasSales"><option value="">Ana kategori</option></select><small>Örneğin Reformer Pilates için üst kategori olarak Pilates seçebilirsiniz.</small><span asp-validation-for="Category.ParentCategoryId" class="category-error"></span></div>
+    <div class="category-field"><label asp-for="Category.BranchIds">Sunulan şubeler</label><select asp-for="Category.BranchIds" asp-items="Model.Branches" multiple data-category-select data-placeholder="Şube seçiniz" data-locked-branch-ids="@System.Text.Json.JsonSerializer.Serialize(Model.Category.LockedBranchIds)"></select><small>Birden fazla şube seçebilirsiniz. Bu kategorideki paketlerin fiyatları şubeye göre ayrıca tanımlanır.</small><span asp-validation-for="Category.BranchIds" class="category-error"></span></div>
+    <div class="category-field"><label asp-for="Category.Header">Başlık</label><input asp-for="Category.Header" maxlength="150" /><span asp-validation-for="Category.Header" class="category-error"></span></div>
+    <div class="category-field"><label asp-for="Category.Description">Açıklama</label><textarea asp-for="Category.Description" maxlength="500" rows="4"></textarea><span asp-validation-for="Category.Description" class="category-error"></span></div>
+    <div class="category-field"><label class="category-checkbox"><input asp-for="Category.Active" /> Aktif</label><span asp-validation-for="Category.Active" class="category-error"></span></div>
+    <div class="category-panel-actions"><button type="button" class="category-button" data-category-close>Vazgeç</button><button type="submit" class="category-button category-primary" disabled>Kaydet</button></div>
+</form>
+

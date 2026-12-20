@@ -25,20 +25,7 @@
 
         @Html.ValidationMessage( $"{prefix}.TotalLessonCount", null, new { @class = "product-create-error" })
     </div>
-    <div class="product-create-field">
-        <label for="@(idPrefix)-duration">Ders süresi — dk</label>
-        @Html.TextBox($"{prefix}.LessonDurationMinutes",Model.LessonDurationMinutes,
-                 new
-                 {
-                     type = "number",
-                     min = "1",
-                     step = "1",
-                     id = $"{idPrefix}-duration"
-                 })
-
-        @Html.ValidationMessage($"{prefix}.LessonDurationMinutes", null, new { @class = "product-create-error" })
-    </div>
-
+    @Html.Hidden($"{prefix}.LessonDurationMinutes", Model.LessonDurationMinutes)
     <div class="product-create-field">
         <label for="@(idPrefix)-cancel">
             İptal hakkı <span class="required-mark" aria-hidden="true">*</span>
@@ -72,6 +59,20 @@
                  })
 
         @Html.ValidationMessage($"{prefix}.IsCancellable", null, new { @class = "product-create-error" })
+    </div>
+    <div class="product-create-field">
+        <label for="@(idPrefix)-participants">Kişi sayısı <span class="required-mark">*</span></label>
+        @Html.TextBox($"{prefix}.ParticipantCount", Model.ParticipantCount,
+                 new
+                 {
+                     type = "number",
+                     min = "1",
+                     max = "100",
+                     step = "1",
+                     id = $"{idPrefix}-participants",
+                     data_feature_field = "ParticipantCount"
+                 })
+        @Html.ValidationMessage($"{prefix}.ParticipantCount", null, new { @class = "product-create-error" })
     </div>
 
     <button type="button" class="product-feature-remove" data-remove-feature aria-label="Ders seçeneğini kaldır">

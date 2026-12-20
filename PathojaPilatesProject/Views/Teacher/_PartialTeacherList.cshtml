@@ -1,0 +1,79 @@
+﻿@model PathojaPilatesProject.Models.Admin.Teacher.TeacherListVM
+
+@if (Model.Items.Count == 0)
+{
+    <p class="teacher-empty">
+        @(string.IsNullOrWhiteSpace(Model.Search) ? "Henüz aktif eğitmen kaydı yok." : "Aramanıza uygun eğitmen bulunamadı.")
+    </p>
+}
+else
+{
+    <div class="teacher-table-wrapper" role="region" aria-label="Eğitmen listesi" tabindex="0">
+        <table class="teacher-table">
+            <colgroup>
+                <col class="teacher-col-name" />
+                <col class="teacher-col-phone" />
+                <col class="teacher-col-email" />
+                <col class="teacher-col-relations" />
+                <col class="teacher-col-relations" />
+                <col class="teacher-col-status" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th scope="col">Ad soyad</th>
+                    <th scope="col">Telefon</th>
+                    <th scope="col">E-posta</th>
+                    <th scope="col">Branşlar</th>
+                    <th scope="col">Şubeler</th>
+                    <th scope="col">Durum</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var teacher in Model.Items)
+                {
+                    <tr data-teacher-id="@teacher.Id" data-teacher-active="@teacher.Active.ToString().ToLowerInvariant()">
+                        <th scope="row">
+                            <button type="button" class="teacher-row-trigger" aria-pressed="false"> @teacher.FullName</button>
+                        </th>
+                        <td>@(string.IsNullOrWhiteSpace(teacher.PhoneNumber) ? "—" : teacher.PhoneNumber)</td>
+                        <td>@(string.IsNullOrWhiteSpace(teacher.Mail) ? "—" : teacher.Mail)</td>
+                        <td>
+                            @if (teacher.Categories.Count == 0)
+                            {
+                                <span>—</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="teacher-summary-trigger" data-teacher-relations data-title="@(teacher.FullName + " · Branşlar")"data-items="@System.Text.Json.JsonSerializer.Serialize(teacher.Categories)" aria-label="@(teacher.FullName + " için tüm branşları göster")" aria-haspopup="dialog">
+                                    <span class="teacher-summary-names">@string.Join(", ", teacher.Categories.Take(2))</span>
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </td>
+                        <td>
+                            @if (teacher.Branches.Count == 0)
+                            {
+                                <span>—</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="teacher-summary-trigger" data-teacher-relations data-title="@(teacher.FullName + " · Şubeler")" data-items="@System.Text.Json.JsonSerializer.Serialize(teacher.Branches)" aria-label="@(teacher.FullName + " için tüm şubeleri göster")" aria-haspopup="dialog">
+                                    <span class="teacher-summary-names">@teacher.Branches[0]</span>
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </td>
+                        <td>
+                            <span class="teacher-status @(teacher.Active ? "is-active" : "")">
+                                @(teacher.Active ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@await Html.PartialAsync("PartialAdminPagination", Model.Pagination)

@@ -1,9 +1,16 @@
-﻿@{
+@inject BusinessLayer.Abstract.ILessonService PendingLessons
+@{
+    var pendingCount=User.IsInRole("Admin")?await PendingLessons.GetPendingApprovalCountAsync():0;
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var isTeacherPage = string.Equals(currentController, "Teacher", StringComparison.OrdinalIgnoreCase);
-    var isMemberPage = string.Equals(currentController, "Member", StringComparison.OrdinalIgnoreCase);
+    var isTeacherPage = string.Equals(currentController, "Teacher", StringComparison.OrdinalIgnoreCase) || currentController == "TeacherEarnings";
+    var isInstitutionPage = currentController == "Institution";
+    var isLowLessonPage = string.Equals(currentController, "LowLesson", StringComparison.OrdinalIgnoreCase);
+    var isMemberPage = string.Equals(currentController, "Member", StringComparison.OrdinalIgnoreCase) || currentController == "MemberReport";
+    var isLessonGroupPage = string.Equals(currentController, "LessonGroup", StringComparison.OrdinalIgnoreCase);
     var isPackagePage = string.Equals(currentController, "Product", StringComparison.OrdinalIgnoreCase);
     var isCampaignPage = string.Equals(currentController, "Campaign", StringComparison.OrdinalIgnoreCase);
+    var isLessonApprovalPage = string.Equals(currentController, "LessonApproval", StringComparison.OrdinalIgnoreCase);
+    var isCategoryBranchPage = string.Equals(currentController, "AdminCategory",StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="sidebar-menu">
@@ -16,30 +23,59 @@
                         <span class="block text-muted text-xs m-t-xs">Yönetim Paneli</span>
                     </div>
                 </li>
-                <li class="@(isTeacherPage ? "active" : null)">
-                    <a asp-controller="Teacher" asp-action="Index" aria-current="@(isTeacherPage ? "page" : null)">
-                        <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
-                        <span class="nav-label">Eğitmenler</span>
-                    </a>
-                </li>
-                <li class="@(isMemberPage ? "active" : null)">
-                    <a asp-controller="Member" asp-action="Index" aria-current="@(isMemberPage ? "page" : null)">
-                        <i class="fa-solid fa-users" aria-hidden="true"></i>
-                        <span class="nav-label">Üyeler</span>
-                    </a>
-                </li>
-                <li class="@(isPackagePage ? "active" : null)">
-                    <a asp-controller="Product" asp-action="Index" aria-current="@(isPackagePage ? "page" : null)">
-                        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
-                        <span class="nav-label">Paketler</span>
-                    </a>
-                </li>
-                <li class="@(isCampaignPage ? "active" : null)">
-                    <a asp-controller="Campaign" asp-action="Index" aria-current="@(isCampaignPage ? "page" : null)">
-                        <i class="fa-solid fa-tags" aria-hidden="true"></i>
-                        <span class="nav-label">Kampanyalar</span>
-                    </a>
-                </li>
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="@(isInstitutionPage ? "active" : null)"><a asp-controller="Institution" asp-action="Index" aria-current="@(isInstitutionPage ? "page" : null)"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span class="nav-label">Kurum İşlemleri</span></a></li>
+<li class="@(currentController=="LessonRate"?"active":null)"><a asp-controller="LessonRate" asp-action="Index"><i class="fa-solid fa-coins" aria-hidden="true"></i><span class="nav-label">Net Ders Fiyatları</span></a></li>
+                    <li class="@(isTeacherPage ? "active" : null)">
+                        <a asp-controller="Teacher" asp-action="Index" aria-current="@(isTeacherPage ? "page" : null)">
+                            <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                            <span class="nav-label">Eğitmenler</span>
+                        </a>
+                    </li>
+                    <li class="@(isMemberPage ? "active" : null)">
+                        <a asp-controller="Member" asp-action="Index" aria-current="@(isMemberPage ? "page" : null)">
+                            <i class="fa-solid fa-users" aria-hidden="true"></i>
+                            <span class="nav-label">Üyeler</span>
+                        </a>
+                    </li>
+                    <li class="@(isLowLessonPage ? "active" : null)"><a asp-controller="LowLesson" asp-action="Index" aria-current="@(isLowLessonPage ? "page" : null)"><i class="fa-solid fa-bell" aria-hidden="true"></i><span class="nav-label">Dersi Azalan Üyeler</span></a></li>
+                    <li class="@(isPackagePage ? "active" : null)">
+                        <a asp-controller="Product" asp-action="Index" aria-current="@(isPackagePage ? "page" : null)">
+                            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                            <span class="nav-label">Paketler</span>
+                        </a>
+                    </li>
+                    <li class="@(isCampaignPage ? "active" : null)">
+                        <a asp-controller="Campaign" asp-action="Index" aria-current="@(isCampaignPage ? "page" : null)">
+                            <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                            <span class="nav-label">Kampanyalar</span>
+                        </a>
+                    </li>
+                    <li class="@(isLessonApprovalPage ? "active" : null)">
+                        <a asp-controller="LessonApproval" asp-action="Index" aria-current="@(isLessonApprovalPage ? "page" : null)">
+                            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                            <span class="nav-label">Ders Onayları</span><span class="pending-approval-count" data-pending-approvals data-url="@Url.Action("PendingCount","LessonApproval")" hidden="@(pendingCount==0)">@pendingCount</span>
+                        </a>
+                    </li>
+                    <li class="@(isCategoryBranchPage ? "active" : null)">
+                        <a asp-controller="AdminCategory" asp-action="Index" aria-current="@(isCategoryBranchPage ? "page" : null)">
+                            <i class="fa-solid fa-building" aria-hidden="true"></i>
+                            <span class="nav-label">Kategoriler</span>
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Teacher"))
+                {
+                    <li class="@(currentController == "TeacherLesson" ? "active" : null)">
+                        <a asp-controller="TeacherLesson" asp-action="Index" aria-current="@(currentController == "TeacherLesson" ? "page" : null)">
+                            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                            <span class="nav-label">Derslerim</span>
+                        </a>
+                    </li>
+                                    <li class="@(currentController=="TeacherAccount" && ViewContext.RouteData.Values["action"]?.ToString()=="Earnings"?"active":null)"><a asp-controller="TeacherAccount" asp-action="Earnings"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span class="nav-label">Kazançlarım</span></a></li>
+                    <li class="@(currentController=="TeacherAccount" && ViewContext.RouteData.Values["action"]?.ToString()=="History"?"active":null)"><a asp-controller="TeacherAccount" asp-action="History"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span class="nav-label">Hareketlerim</span></a></li>
+                }
                 <li>
                     <form asp-controller="Login" asp-action="Logout" method="post" asp-antiforgery="true">
                         <button type="submit">

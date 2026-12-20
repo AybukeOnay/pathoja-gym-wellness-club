@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.Features;
 using BusinessLayer.Abstract;
 using BusinessLayer.DTOs.Product;
 using BusinessLayer.DTOs.Product.Admin;
@@ -32,6 +33,7 @@ namespace BusinessLayer.Concrete
         {
             var normalizedDto = new ProductCreateDto
             {
+                BranchId = dto.BranchId,
                 CategoryId = dto.CategoryId,
                 Name = dto.Name?.Trim() ?? string.Empty,
                 Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim(),
@@ -80,14 +82,16 @@ namespace BusinessLayer.Concrete
                         TotalLessonCount = feature.TotalLessonCount,
                         ProductHours = feature.LessonDurationMinutes,
                         IsCancellable = feature.IsCancellable,
-                        Active = true
+                        Active = true,
+                        ParticipantCount = feature.ParticipantCount,
                     })
                     .ToList(),
 
                 ProductPrices = new List<ProductPrice>()
             };
 
-            await _productDal.InsertAsync(product);
+            if (!await _productDal.CreateProductForBranchAsync(product, normalizedDto.BranchId))
+                throw new ValidationException(new[] { new ValidationFailure(nameof(ProductCreateDto.CategoryId), "Kategori seçilen şubede sunulmuyor, pasif veya alt kategori içeriyor. Şube ve kategoriyi yeniden seçiniz.") });
         }
 
         public async Task DeactivateProductAsync(int id)
@@ -102,10 +106,10 @@ namespace BusinessLayer.Concrete
             await _productDal.UpdateAsync(product);
         }
 
-        public async Task<ProductListPageDto> GetAdminProductListAsync(int? categoryId, bool? active, int page = 1)
+        public async Task<ProductListPageDto> GetAdminProductListAsync(int? categoryId, bool? active, int page = 1, int? branchId = null)
         {
-            const int pageSize = 10;
-            var result = await _productDal.GetAdminProductsPageAsync(categoryId, active ,page, pageSize);
+            const int pageSize = 5;
+            var result = await _productDal.GetAdminProductsPageAsync(categoryId, active ,page, pageSize, branchId);
             var items = result.items.Select(product => new ProductListDto
             {
                 Id = product.Id,
@@ -120,7 +124,8 @@ namespace BusinessLayer.Concrete
                     {
                         TotalLessonCount = f.TotalLessonCount,
                         ProductHours = f.ProductHours,
-                        IsCancellable = f.IsCancellable
+                        IsCancellable = f.IsCancellable,
+                        ParticipantCount = f.ParticipantCount
                     })
                     .ToList()
             }).ToList();
@@ -162,7 +167,8 @@ namespace BusinessLayer.Concrete
                         Id = f.Id,
                         TotalLessonCount = f.TotalLessonCount,
                         LessonDurationMinutes = f.ProductHours,
-                        IsCancellable = f.IsCancellable
+                        IsCancellable = f.IsCancellable,
+                        ParticipantCount = f.ParticipantCount
                     })
                     .ToList()
             };
@@ -196,6 +202,8 @@ namespace BusinessLayer.Concrete
 
             if (product == null)
                 throw new KeyNotFoundException("Paket bulunamadı.");
+            if(product.CategoryId!=normalizedDto.CategoryId && await _productDal.HasSalesAsync(product.Id))
+                throw new ValidationException(new[]{new ValidationFailure(nameof(ProductUpdateDto.CategoryId),"Satışı yapılmış paketin kategorisi değiştirilemez. İsim değişikliği yapabilirsiniz.")});
             await EnsureProductCategoryIsLeafAsync(normalizedDto.CategoryId);
 
             var category = await _categoryDal.GetByIdAsync(normalizedDto.CategoryId);
@@ -289,6 +297,8 @@ namespace BusinessLayer.Concrete
                 feature.TotalLessonCount = dtoFeature.TotalLessonCount;
                 feature.ProductHours = dtoFeature.LessonDurationMinutes;
                 feature.IsCancellable = dtoFeature.IsCancellable;
+                feature.ParticipantCount = dtoFeature.ParticipantCount;
+                feature.Revision++;
             }
 
             await _productDal.SaveChangesAsync();

@@ -31,7 +31,8 @@ namespace DataAccessLayer.Concrete.EntityFramework
                     feature.Id == price.ProductFeatureId &&
                     feature.Active));
 
-            var validBranch = await _context.Branch.AnyAsync(branch => branch.Id == price.BranchId && branch.Active);
+            var validBranch = await _context.Branch.AnyAsync(branch => branch.Id == price.BranchId && branch.Active &&
+                branch.CategoryBranches.Any(relation => relation.Active && _context.Product.Any(product => product.Id == price.ProductId && product.CategoryId == relation.CategoryId)));
             var validCurrency = await _context.Currency.AnyAsync(currency => currency.Id == price.CurrencyId && currency.Active);
 
             if (!validProduct || !validBranch || !validCurrency)
@@ -163,10 +164,16 @@ namespace DataAccessLayer.Concrete.EntityFramework
             return ProductPriceSaveResult.Saved;
         }
 
-        public async Task<(List<ProductPrice> items, int totalCount, int pageNumber)> GetAdminPricesPageAsync(int productId, int pageNumber, int pageSize)
+        public async Task<(List<ProductPrice> items, int totalCount, int pageNumber)> GetAdminPricesPageAsync(int productId, int pageNumber, int pageSize, int? branchId = null, int? featureId = null, bool showInactive = false, DateOnly? date = null)
         {
             pageSize = Math.Clamp(pageSize, 1, 100);
             var query = _context.ProductPrice.AsNoTracking().Where(price => price.ProductId == productId);
+            if (branchId.HasValue)
+                query = query.Where(price => price.BranchId == branchId.Value);
+            if(featureId.HasValue) query=query.Where(p=>p.ProductFeatureId==(featureId==0 ? null : featureId));
+            var now=DateTime.UtcNow;
+            if(!showInactive)query=query.Where(p=>p.Active && (!p.PackagePriceEndDate.HasValue || p.PackagePriceEndDate>now));
+            if(date.HasValue){var zone=TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");var from=TimeZoneInfo.ConvertTimeToUtc(date.Value.ToDateTime(TimeOnly.MinValue),zone);var to=from.AddDays(1);query=query.Where(p=>p.PackagePriceStartDate<to && (!p.PackagePriceEndDate.HasValue||p.PackagePriceEndDate>from));}
             var totalCount = await query.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
             pageNumber = Math.Clamp(pageNumber, 1, totalPages);
@@ -189,6 +196,14 @@ namespace DataAccessLayer.Concrete.EntityFramework
             return (items, totalCount, pageNumber);
         }
 
+        public Task<List<ProductPrice>> GetCurrentPricesAsync(int productId, int? branchId)
+        {
+            var now = DateTime.UtcNow;
+            return _context.ProductPrice.AsNoTracking().Where(p => p.ProductId == productId && p.Active &&
+                (!branchId.HasValue || p.BranchId == branchId) && p.TeacherId == null &&
+                p.PackagePriceStartDate <= now && (!p.PackagePriceEndDate.HasValue || p.PackagePriceEndDate > now))
+                .Include(p => p.Currency).Include(p => p.Branch).OrderBy(p => p.Branch.Name).ThenBy(p => p.Id).ToListAsync();
+        }
         public async Task<Product?> GetProductForPriceListAsync(int productId)
         {
             return await _context.Product
@@ -203,6 +218,20 @@ namespace DataAccessLayer.Concrete.EntityFramework
                    .Include(product => product.ProductFeatures)
                    .AsSplitQuery()
                    .FirstOrDefaultAsync(product => product.Id == productId);
+        }
+
+        public async Task<List<Branch>> GetBranchesForPriceAsync(int categoryId)
+        {
+            return await _context.Branch
+                .AsNoTracking()
+                .Where(branch =>
+                    branch.Active &&
+                    branch.CategoryBranches.Any(relation =>
+                        relation.Active &&
+                        relation.CategoryId == categoryId))
+                .OrderBy(branch => branch.Name)
+                .ThenBy(branch => branch.Id)
+                .ToListAsync();
         }
     }
 }

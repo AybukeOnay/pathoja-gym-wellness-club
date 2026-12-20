@@ -12,7 +12,7 @@ namespace BusinessLayer.Abstract
     public interface IProductService
     {
         Task<List<ProductInfoDto>> GetProductsForCategoryAsync(int categoryId,int languageId);
-        Task<ProductListPageDto> GetAdminProductListAsync(int? categoryId, bool? active, int page = 1);
+        Task<ProductListPageDto> GetAdminProductListAsync(int? categoryId, bool? active, int page = 1, int? branchId = null);
         Task DeactivateProductAsync(int id);
         Task CreateProductAsync(ProductCreateDto dto);
         Task<ProductUpdateDto?> GetProductForUpdateAsync(int id);

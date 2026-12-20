@@ -1,0 +1,71 @@
+﻿@model PathojaPilatesProject.Models.TeacherLesson.TeacherLessonUpdateVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Ders Kaydını Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var canSave = Model.CanEdit && Model.Options.Assignments.Any() && Model.Options.Members.Any();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/TeacherLesson/teacher-lesson-page.css" asp-append-version="true" />
+}
+
+<section class="teacher-lesson-page lesson-create">
+    <header class="lesson-create-heading">
+        <a asp-action="Index" class="lesson-back" aria-label="Derslerime dön">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+        <h1>Ders Kaydını Düzenle</h1>
+    </header>
+
+    @if (!Model.CanEdit)
+    {
+        
+    }
+
+    <form asp-action="EditLesson" method="post" asp-antiforgery="true" id="lesson-edit-form" data-lesson-form data-require-change="true" data-allow-resubmit="@Model.AllowResubmit.ToString().ToLowerInvariant()" class="lesson-card" novalidate>
+        <input asp-for="Lesson.Id" type="hidden" />
+        <input asp-for="Lesson.Revision" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="lesson-error"></div>
+        <div class="lesson-field">
+            <label asp-for="Lesson.CategoryBranchId">Şube ve branş <span>*</span></label>
+            <select asp-for="Lesson.CategoryBranchId" asp-items="@(new SelectList(Model.Options.Assignments, "Id", "Text"))" data-lesson-select>
+                <option value="">Seçiniz</option>
+            </select>
+            <span asp-validation-for="Lesson.CategoryBranchId" class="lesson-error"></span>
+        </div>
+        @await Html.PartialAsync("_PartialLessonParticipants", Model.Options, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["SelectedLessonGroupId"] = Model.Lesson.LessonGroupId, ["SelectedPackageSnapshotId"] = Model.Lesson.PackageSnapshotId, ["AbsentPackageIds"] = Model.Lesson.AbsentPackageIds, ["AttendedPackageIds"] = Model.Lesson.AttendedPackageIds, ["IsException"] = Model.Lesson.IsException, ["ExceptionReason"] = Model.Lesson.ExceptionReason })
+        <div class="lesson-grid">
+            <div class="lesson-field">
+                <label asp-for="Lesson.StartTime">Ders başlangıcı <span>*</span></label>
+                <input asp-for="Lesson.StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                <span asp-validation-for="Lesson.StartTime" class="lesson-error"></span>
+            </div>
+        </div>
+
+        <div class="lesson-field">
+            <label asp-for="Lesson.Notes">Not</label>
+            <textarea asp-for="Lesson.Notes" rows="3" maxlength="1000"></textarea>
+            <span asp-validation-for="Lesson.Notes" class="lesson-error"></span>
+        </div>
+        <div class="lesson-field">
+            <label asp-for="Lesson.ChangeReason">Değişiklik gerekçesi <span>*</span></label>
+            <textarea asp-for="Lesson.ChangeReason" rows="3" maxlength="500" data-change-reason></textarea>
+            <small>5–500 karakter. Bu açıklama yöneticiye ve işlem geçmişine aktarılır.</small>
+            <span asp-validation-for="Lesson.ChangeReason" class="lesson-error"></span>
+        </div>
+        
+        <div class="lesson-actions">
+            <a asp-action="Index" class="lesson-button">Vazgeç</a>
+            <button type="submit" class="lesson-button lesson-primary" disabled="@(!canSave)">Güncelle</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/TeacherLesson/teacher-lesson-create.js" asp-append-version="true"></script>
+}

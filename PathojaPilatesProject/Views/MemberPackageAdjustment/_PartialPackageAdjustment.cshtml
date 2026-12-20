@@ -1,0 +1,52 @@
+@model BusinessLayer.DTOs.MemberPackage.Admin.MemberPackageAdjustmentPageDto
+@using System.Globalization
+@{ var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"); }
+<div class="package-adjustment-context">
+    <h3>@Model.MemberName</h3><p>@Model.ProductName</p>
+    <dl>
+        <div><dt>İlk satın alma</dt><dd>@Model.OriginalLessons ders · @Model.OriginalSalePrice.ToString("N2") @Model.CurrencyCode</dd></div>
+        <div><dt>Kullanılan</dt><dd>@Model.UsedLessons ders</dd></div>
+        <div><dt>Kalan</dt><dd>@Model.RemainingLessons ders</dd></div>
+        <div><dt>Kalan bakiye</dt><dd>@Model.RemainingAmount.ToString("N2") @Model.CurrencyCode</dd></div>
+    </dl>
+</div>
+<form asp-action="Save" method="post" asp-antiforgery="true" id="package-adjustment-form" class="package-sale-form" novalidate
+      data-remaining="@Model.RemainingLessons" data-price="@Model.CurrentPrice.ToString(CultureInfo.InvariantCulture)" data-used-amount="@Model.UsedAmount.ToString(CultureInfo.InvariantCulture)"
+      data-original-unit="@((Model.RemainingLessons == 0 ? 0 : Model.RemainingAmount / Model.RemainingLessons).ToString(CultureInfo.InvariantCulture))" data-currency="@Model.CurrencyCode">
+    <input name="MemberPackageId" value="@Model.Adjustment.MemberPackageId" type="hidden" />
+    <input name="Revision" value="@Model.Adjustment.Revision" type="hidden" />
+    <input name="RequestId" value="@Model.Adjustment.RequestId" type="hidden" />
+    <div class="package-sale-field"><label for="adjustment-type">İşlem <span>*</span></label><select name="Type" id="adjustment-type">
+        <option value="1">Hediye ders ekle</option><option value="2">Ücretli ders ekle</option><option value="3">Kalan ders / ücret düzelt</option>
+    </select></div>
+    <div class="package-sale-field" data-add-field><label for="adjustment-lessons">Eklenecek ders adedi <span>*</span></label><input name="LessonCount" id="adjustment-lessons" type="number" min="1" max="1000" step="1" /></div>
+    <div class="package-sale-field" data-paid-field hidden><label for="adjustment-amount">Ek ücret — @Model.CurrencyCode <span>*</span></label><input name="Amount" id="adjustment-amount" type="number" min="0.01" max="999999999999.99" step="0.01" /></div>
+    <div data-correction-field hidden>
+        <div class="package-sale-field"><label for="adjustment-remaining">Yeni kalan ders adedi <span>*</span></label><input name="RemainingLessons" id="adjustment-remaining" type="number" min="0" max="100000" step="1" value="@Model.RemainingLessons" /></div>
+        <div class="package-sale-field"><label for="adjustment-remaining-amount">Kalan derslerin toplam ücreti — @Model.CurrencyCode <span>*</span></label><input name="RemainingAmount" id="adjustment-remaining-amount" type="number" min="0" max="999999999999.99" step="0.01" value="@Model.RemainingAmount.ToString(CultureInfo.InvariantCulture)" /></div>
+        
+    </div>
+    <div class="package-sale-field"><label for="adjustment-reason">Açıklama <span data-reason-required hidden>*</span></label><textarea name="Reason" id="adjustment-reason" rows="3" maxlength="500"></textarea></div>
+    <p class="package-sale-info" data-adjustment-preview role="status" aria-live="polite">Eklenecek ders adedini giriniz.</p>
+    <p class="package-sale-error" data-adjustment-error role="alert" hidden></p>
+    <div class="package-sale-actions"><button type="button" class="package-sale-button" data-adjustment-close>Vazgeç</button><button type="submit" class="package-sale-button package-sale-primary" disabled>Kaydet</button></div>
+</form>
+<section class="package-adjustment-history" aria-label="Paket hareket geçmişi">
+    <h3>Hareket geçmişi</h3>
+    
+    @foreach (var movement in Model.History)
+    {
+        <article><header><strong>@movement.TypeText</strong><time>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(movement.CreatedAt, DateTimeKind.Utc), zone).ToString("dd.MM.yyyy HH:mm")</time></header>
+            <p>Kalan ders: @movement.BeforeRemainingLessons → @movement.AfterRemainingLessons · Kalan bakiye: @movement.BeforeBalance.ToString("N2") → @movement.AfterBalance.ToString("N2") @Model.CurrencyCode</p>
+            <p>@movement.Reason</p>
+        </article>
+    }
+    @if (Model.HistoryTotal > 10) {
+        <nav aria-label="Paket hareket sayfaları" class="package-adjustment-pages">
+            @if (Model.HistoryPage > 1) { <button type="button" class="package-sale-button" data-adjustment-history="@(Model.HistoryPage - 1)" data-package-id="@Model.Adjustment.MemberPackageId">Önceki</button> }
+            <span>@Model.HistoryPage / @((int)Math.Ceiling(Model.HistoryTotal / 10d))</span>
+            @if (Model.HistoryPage * 10 < Model.HistoryTotal) { <button type="button" class="package-sale-button" data-adjustment-history="@(Model.HistoryPage + 1)" data-package-id="@Model.Adjustment.MemberPackageId">Sonraki</button> }
+        </nav>
+    }
+</section>
+

@@ -1,0 +1,14 @@
+@model PathojaPilatesProject.Models.Admin.Category.CategoryAdminListVM
+<div class="category-table-wrapper">
+    <table class="category-table"><thead><tr><th scope="col">Kategori adı</th><th scope="col">Üst kategori</th><th scope="col">Sunulan şubeler</th><th scope="col">Durum</th></tr></thead><tbody>
+    @foreach(var item in Model.Items){
+        <tr data-category-row data-id="@item.Id" data-name="@item.Name" data-active="@item.Active.ToString().ToLowerInvariant()" data-version="@item.Version" tabindex="0" aria-selected="false">
+            <td><strong>@item.Name</strong></td><td>@(item.ParentName??"—")</td>
+            <td>@if(item.BranchNames.Count>1){<details class="category-branches"><summary>@item.BranchNames[0] <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ul>@foreach(var name in item.BranchNames){<li>@name</li>}</ul></details>}else{@(item.BranchNames.FirstOrDefault()??"Şube seçilmemiş")}</td>
+            <td><span class="category-status @(item.Active?"is-active":"is-inactive")">@(item.Active?"Aktif":"Pasif")</span></td>
+        </tr>
+    }
+    @if(Model.Items.Count==0){<tr><td colspan="4" class="category-empty">Seçilen filtrelere ait kategori bulunamadı.</td></tr>}
+    </tbody></table>
+</div>
+@await Html.PartialAsync("PartialAdminPagination",Model.Pagination)

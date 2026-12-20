@@ -407,3 +407,10 @@ a.member-action-primary:active
     }
 }
 
+
+/* Each package keeps its own lesson balance; unrelated PT/duet rights are never added together. */
+.member-package-cell{min-width:330px;max-width:480px}.member-package-balance{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;background:#fff}.member-package-balance+.member-package-balance{margin-top:7px}.member-package-title{font-weight:600}.member-package-balance small{display:block;margin-top:3px;color:#718096;font-size:12px}.member-package-count{white-space:nowrap;text-align:right}.member-package-balance.is-low .member-package-count strong,.member-package-balance.is-low .member-package-count small{color:#b83333}.member-package-balance.is-expired{opacity:.7}.member-package-none{color:#718096}.member-package-more{margin-top:8px}.member-package-more summary{color:#b1593f;cursor:pointer;font-weight:600;list-style:none;padding:5px 0}.member-package-more summary::-webkit-details-marker{display:none}.member-package-more summary i{margin-left:6px;transition:transform .2s}.member-package-more[open] summary i{transform:rotate(180deg)}
+
+.member-referral-select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d8dde4;border-radius:8px;background:#fff;color:inherit;font:inherit}.member-referral-select:focus{outline:2px solid #b1593f;outline-offset:2px}
+
+.member-show-inactive{display:flex;gap:8px;align-items:center;min-height:42px}.member-show-inactive input{accent-color:#b1593f}.member-total-balance{white-space:nowrap}

@@ -28,6 +28,7 @@
         <span asp-validation-for="Mail" class="member-edit-error"></span>
     </div>
 
+    @await Html.PartialAsync("_PartialMemberReferral",new PathojaPilatesProject.Models.Admin.Member.MemberReferralVM{Value=Model.RegistrationSource,FieldClass="member-edit-field",AllowUnknown=Model.RegistrationSource=="unknown"})
     <div class="member-edit-status">
         <input asp-for="Active" />
         <label asp-for="Active">Üye aktif</label>

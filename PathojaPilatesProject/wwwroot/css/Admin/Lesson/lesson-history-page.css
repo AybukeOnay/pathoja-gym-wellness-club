@@ -1,0 +1,100 @@
+.lesson-history-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #293441;
+}
+
+.lesson-history-page h1 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.history-back, .history-back:visited, .history-back:hover {
+    color: #b1593f;
+    text-decoration: none;
+}
+
+.history-back:focus-visible {
+    outline: 2px solid #b1593f;
+    outline-offset: 3px;
+}
+
+.history-entry {
+    margin: 20px 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e0e4e9;
+    border-radius: 12px;
+}
+
+.history-entry header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-entry h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.history-entry header span {
+    color: #748194;
+}
+
+.history-entry p {
+    margin-top: 12px;
+}
+
+.history-reason {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    background: #f8ece6;
+    border-radius: 8px;
+}
+
+.history-entry summary {
+    cursor: pointer;
+    color: #b1593f;
+}
+
+.history-table-wrapper {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.history-entry table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.history-entry th, .history-entry td {
+    padding: 12px;
+    border: 1px solid #e0e4e9;
+    text-align: left;
+    vertical-align: top;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.history-entry thead th {
+    background: #f8ece6;
+    color: #794632;
+}
+
+@media (max-width: 640px) {
+    .history-entry {
+        padding: 16px;
+    }
+
+    .history-entry header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.history-table-wrapper{border:1px solid #e0e4e9;border-radius:12px;background:#fff;margin:24px 0}.history-table-wrapper table{width:100%;min-width:650px;border-collapse:collapse}.history-table-wrapper th,.history-table-wrapper td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f3}.history-table-wrapper th{background:#f8ece6;color:#794632;border-right:1px solid #ead9d0}.history-table-wrapper tr:last-child td{border-bottom:0}.history-table-wrapper tbody tr:hover{background:#fcf6f2}.history-reason-cell{white-space:pre-wrap;overflow-wrap:anywhere;max-width:420px}

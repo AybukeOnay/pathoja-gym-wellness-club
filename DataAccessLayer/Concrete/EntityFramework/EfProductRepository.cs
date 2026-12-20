@@ -11,14 +11,14 @@ using System.Threading.Tasks;
 
 namespace DataAccessLayer.Concrete.EntityFramework
 {
-    public class EfProductRepository : GenericRepository<Product>, IProductDal
+    public partial class EfProductRepository : GenericRepository<Product>, IProductDal
     {
         public EfProductRepository(AppDbContext context) : base(context){}
 
-        public async Task<(List<Product> items, int totalCount, int pageNumber)> GetAdminProductsPageAsync(int? categoryId, bool? active, int pageNumber, int pageSize)
+        public async Task<(List<Product> items, int totalCount, int pageNumber)> GetAdminProductsPageAsync(int? categoryId, bool? active, int pageNumber, int pageSize, int? branchId = null)
         {
             pageSize = Math.Clamp(pageSize, 1, 100);
-            var query = _context.Product.AsNoTracking().AsQueryable();
+            var query = _context.Product.AsNoTracking().Where(product => !product.Category.SubCategories.Any());
 
             if (categoryId.HasValue)
                 query = query.Where(p => p.CategoryId == categoryId.Value);
@@ -26,6 +26,14 @@ namespace DataAccessLayer.Concrete.EntityFramework
             if (active.HasValue)
             {
                 query = query.Where(p => p.Active == active.Value);
+            }
+            if (branchId.HasValue)
+            {
+                query = query.Where(product =>
+                    product.Category.CategoryBranches.Any(connection =>
+                        connection.BranchId == branchId.Value &&
+                        connection.Active &&
+                        connection.Branch.Active));
             }
             var totalCount = await query.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));

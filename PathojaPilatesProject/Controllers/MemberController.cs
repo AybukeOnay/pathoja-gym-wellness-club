@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using FluentValidation;
 using PathojaPilatesProject.Services.Excel;
+using PathojaPilatesProject.Models.Admin.Member;
 
 namespace PathojaPilatesProject.Controllers
 {
@@ -13,17 +14,20 @@ namespace PathojaPilatesProject.Controllers
     {
         private readonly IMemberService _memberService;
         private readonly IMemberExcelService _memberExcelService;
+        private readonly ILogger<MemberController> _logger;
 
-        public MemberController(IMemberService memberService, IMemberExcelService memberExcelService)
+        public MemberController(IMemberService memberService, IMemberExcelService memberExcelService, ILogger<MemberController> logger)
         {
             _memberService = memberService;
             _memberExcelService = memberExcelService;
+            _logger = logger;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, bool? active, int page = 1)
+        public async Task<IActionResult> Index(string? search, bool? active, int page = 1, bool showInactive=false)
         {
             if(!ModelState.IsValid) return BadRequest("Filtre veya sayfa değeri geçersiz");
+            active=showInactive||active==false?null:true;
             var model = await _memberService.GetMemberListAsync(search, active, page);
             return View(model);
         }
@@ -150,5 +154,93 @@ namespace PathojaPilatesProject.Controllers
             return File(file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickCreate(MemberQuickCreateVM model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return UnprocessableEntity(new
+                {
+                    errors = ModelState.Values
+                        .SelectMany(value => value.Errors)
+                        .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                            ? "Üye bilgilerini kontrol ediniz."
+                            : error.ErrorMessage)
+                        .Distinct()
+                        .ToArray()
+                });
+            }
+
+            try
+            {
+                var matches = await _memberService.GetSameNameMembersAsync(
+                    model.Member);
+
+                if (matches.Any() && !model.ConfirmDifferentPerson)
+                {
+                    return Json(new
+                    {
+                        requiresConfirmation = true,
+
+                        matches = matches.Select(member => new
+                        {
+                            id = member.Id,
+                            name = $"{member.Name} {member.LastName}".Trim(),
+                            phone = member.PhoneNumber,
+                            mail = member.Mail,
+                            active = member.Active,
+                            text = GetQuickMemberText(member)
+                        })
+                    });
+                }
+
+                var memberId = await _memberService.CreateMemberAsync(model.Member);
+
+                return Json(new
+                {
+                    success = true,
+                    member = new
+                    {
+                        id = memberId,
+                        text = GetQuickMemberText(new MemberListDto
+                        {
+                            Id = memberId,
+                            Name = model.Member.Name.Trim(),
+                            LastName = model.Member.LastName.Trim(),
+                            PhoneNumber = model.Member.PhoneNumber?.Trim(),
+                            Mail = model.Member.Mail?.Trim(),
+                            Active = true
+                        })
+                    }
+                });
+            }
+            catch (ValidationException exception)
+            {
+                return UnprocessableEntity(new
+                {
+                    errors = exception.Errors
+                        .Select(error => error.ErrorMessage)
+                        .Distinct()
+                        .ToArray()
+                });
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Hızlı üye kaydı oluşturulamadı.");
+
+                return StatusCode(500, new
+                {
+                    message = "Üye kaydı tamamlanamadı. Tekrar denemeden önce mevcut üyeleri kontrol ediniz."
+                });
+            }
+        }
+
+        private static string GetQuickMemberText(MemberListDto member)
+        {
+            var contact = !string.IsNullOrWhiteSpace(member.PhoneNumber) ? member.PhoneNumber : member.Mail;
+
+            return $"{member.Name} {member.LastName}".Trim() + (string.IsNullOrWhiteSpace(contact) ? "" : $" · {contact}");
+        }
     }
 }

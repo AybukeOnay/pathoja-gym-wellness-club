@@ -1,0 +1,2 @@
+@model PathojaPilatesProject.Models.Admin.Common.ReportPeriodVM
+<div class="report-period-mode"><label>Dönem</label><select name="daily" aria-label="Dönem türü"><option value="false" selected="@(!Model.Daily)">Ay</option><option value="true" selected="@Model.Daily">Gün</option></select></div><div><label>Tarih</label><input type="date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" min="1900-01-01" max="2100-12-31"/></div>

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using BusinessLayer.Abstract;
 using BusinessLayer.DTOs.Member.Admin;
 using DataAccessLayer.Abstract;
@@ -30,25 +30,14 @@ namespace BusinessLayer.Concrete
             _updateValidator = updateValidator;
         }
 
-        public async Task CreateMemberAsync(MemberCreateDto memberCreateDto)
+        public async Task<int> CreateMemberAsync(MemberCreateDto memberCreateDto)
         {
-            var normalizedDto = new MemberCreateDto
-            {
-                Name = memberCreateDto.Name?.Trim() ?? string.Empty,
-                LastName = memberCreateDto.LastName?.Trim() ?? string.Empty,
-                PhoneNumber = memberCreateDto.PhoneNumber?.Trim() ?? string.Empty,
-                Mail = string.IsNullOrWhiteSpace(memberCreateDto.Mail)
-           ? null
-           : memberCreateDto.Mail.Trim()
-            };
-
-            var validationResult =await _createValidator.ValidateAsync(normalizedDto);
-
-            if (!validationResult.IsValid)
-                throw new ValidationException(validationResult.Errors);
+            var normalizedDto = await PrepareCreateDtoAsync(memberCreateDto);
 
             var member = new Member
             {
+                ReferredByTeacherId = await ValidateSource(normalizedDto.RegistrationSource, null, false),
+                ReferralRecordedAt = DateTime.UtcNow,
                 Name = normalizedDto.Name,
                 LastName = normalizedDto.LastName,
                 PhoneNumber = normalizedDto.PhoneNumber,
@@ -59,6 +48,8 @@ namespace BusinessLayer.Concrete
             };
 
             await _memberDal.InsertAsync(member);
+         
+            return member.Id;
         }
 
         public async Task DeactivateMemberAsync(int id)
@@ -78,6 +69,7 @@ namespace BusinessLayer.Concrete
 
             return new MemberUpdateDto
             {
+                RegistrationSource = !member.ReferralRecordedAt.HasValue ? "unknown" : member.ReferredByTeacherId?.ToString() ?? "club",
                 Id = member.Id,
                 Name = member.Name,
                 LastName = member.LastName,
@@ -96,13 +88,28 @@ namespace BusinessLayer.Concrete
 
         public async Task<MemberListPageDto> GetMemberListAsync(string? search = null, bool? active = null, int page = 1)
         {
-            const int pageSize = 10;
+            const int pageSize = 5;
             search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
             var result = await _memberDal.GetPageAsync(search, active, page, pageSize);
+            var items = _mapper.Map<List<MemberListDto>>(result.items);
+            var packages = await _memberDal.GetPackageBalancesAsync(items.Select(x => x.Id).ToList());
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")));
+            var byMember = packages.ToLookup(x => x.MemberId);
+            foreach (var item in items)
+            {
+                item.Packages = byMember[item.Id].Select(p => new MemberPackageBalanceDto
+                {
+                    MemberPackageId = p.Id, PackageName = p.MemberPackageGroup.ProductName,
+                    Balance=EntityLayer.Rules.MemberPackageLedger.Project(p,p.Movements.OrderByDescending(m=>m.Revision).FirstOrDefault()).RemainingAmount,Currency=p.MemberPackageGroup.CurrencyCode,BranchName = p.MemberPackageGroup.BranchName, ParticipantCount = p.MemberPackageGroup.ParticipantCount,
+                    Total = p.TotalLessonCount, Used = p.UsedLessonCount,
+                    Expired = p.EndDate.HasValue && p.EndDate.Value < today, NotStarted = p.StartDate > today
+                }).OrderBy(x => x.Expired).ThenBy(x => x.NotStarted).ThenByDescending(x => x.Remaining > 0)
+                  .ThenBy(x => x.Remaining).ToList();
+            }
 
             return new MemberListPageDto
             {
-                Items = _mapper.Map<List<MemberListDto>>(result.items),
+                Items = items,
                 Search = search,
                 Active = active,
                 PageNumber = result.pageNumber,
@@ -122,6 +129,7 @@ namespace BusinessLayer.Concrete
         {
             var normalizedDto = new MemberUpdateDto
             {
+                RegistrationSource = memberUpdateDto.RegistrationSource,
                 Id = memberUpdateDto.Id,
                 Name = memberUpdateDto.Name?.Trim() ?? string.Empty,
                 LastName = memberUpdateDto.LastName?.Trim() ?? string.Empty,
@@ -139,6 +147,11 @@ namespace BusinessLayer.Concrete
             if (member == null)
                 throw new KeyNotFoundException("Üye bulunamadı.");
 
+            var referral = await ValidateSource(normalizedDto.RegistrationSource,member.ReferredByTeacherId,!member.ReferralRecordedAt.HasValue);
+            if(normalizedDto.RegistrationSource != "unknown"){
+                if(!member.ReferralRecordedAt.HasValue || referral != member.ReferredByTeacherId)member.ReferralRecordedAt=DateTime.UtcNow;
+                member.ReferredByTeacherId=referral;
+            }
             member.Name = normalizedDto.Name;
             member.LastName = normalizedDto.LastName;
             member.PhoneNumber = normalizedDto.PhoneNumber;
@@ -147,5 +160,42 @@ namespace BusinessLayer.Concrete
 
             await _memberDal.UpdateAsync(member);
         }
+
+        public async Task<List<MemberListDto>> GetSameNameMembersAsync(
+            MemberCreateDto dto)
+        {
+            var normalized = await PrepareCreateDtoAsync(dto);
+            var members = await _memberDal.GetSameNameMembersAsync(normalized.Name, normalized.LastName);
+
+            return _mapper.Map<List<MemberListDto>>(members);
+        }
+
+        private async Task<MemberCreateDto> PrepareCreateDtoAsync(MemberCreateDto dto)
+        {
+            var normalized = new MemberCreateDto
+            {
+                RegistrationSource = dto.RegistrationSource,
+                Name = dto.Name?.Trim() ?? string.Empty,
+                LastName = dto.LastName?.Trim() ?? string.Empty,
+                PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim(),
+                Mail = string.IsNullOrWhiteSpace(dto.Mail) ? null : dto.Mail.Trim()
+            };
+
+            var validation = await _createValidator.ValidateAsync(normalized);
+
+            if (!validation.IsValid)
+                throw new ValidationException(validation.Errors);
+
+            await ValidateSource(normalized.RegistrationSource,null,false);
+            return normalized;
+        }
+        public async Task<List<MemberReferralOptionDto>> GetReferralTeachersAsync(int? retainedTeacherId=null)=>
+            (await _memberDal.GetReferralTeachersAsync(retainedTeacherId)).Select(t=>new MemberReferralOptionDto{Id=t.Id,Name=t.User.Name+" "+t.User.LastName,Active=t.Active && t.User.Active && t.User.UserRoleId==2}).ToList();
+        private async Task<int?> ValidateSource(string? source,int? retainedTeacherId,bool allowUnknown){
+            if(source=="club" || allowUnknown && source=="unknown")return null;
+            if(int.TryParse(source,out var id) && id>0 && await _memberDal.IsValidReferralTeacherAsync(id,retainedTeacherId))return id;
+            throw new ValidationException(new[]{new FluentValidation.Results.ValidationFailure("RegistrationSource","Üyeyi yönlendiren aktif eğitmeni veya kurum kaydını seçiniz.")});
+        }
     }
 }
+

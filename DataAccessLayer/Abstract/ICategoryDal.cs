@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace DataAccessLayer.Abstract
 {
-    public interface ICategoryDal : IGenericDal<Category>
+    public partial interface ICategoryDal : IGenericDal<Category>
     {
         Task<List<Category>> GetCategoriesWithLanguagesAsync();
         IQueryable<Category> QueryForCategoryCards();

@@ -1,0 +1,1 @@
+namespace EntityLayer.Rules;public static class LessonSchedulingPolicy{public const int ConflictMinutes=50;public const int TeacherPastDays=1;}

@@ -1,0 +1,12 @@
+﻿<dialog id="memberPackagePanel" class="admin-sidepanel" aria-labelledby="member-package-title"
+        data-create-url="@Url.Action("Create", "MemberPackage")"
+        data-sales-url="@Url.Action("Index", "MemberPackage")"
+        data-members-url="@Url.Action("SearchMembers", "MemberPackage")">
+    <header class="admin-sidepanel-header">
+        <h2 id="member-package-title">Üyelere Paket Tanımla</h2>
+        <button type="button" class="admin-sidepanel-close" data-package-close aria-label="Paneli kapat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div id="memberPackagePanelBody" class="admin-sidepanel-body"></div>
+</dialog>

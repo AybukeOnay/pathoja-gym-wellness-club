@@ -1,0 +1,14 @@
+@model PathojaPilatesProject.Models.Admin.Member.MemberReferralVM
+@inject BusinessLayer.Abstract.IMemberService Members
+@{
+    int? retained=int.TryParse(Model.Value,out var id)?id:null;
+    var options=new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>{new("Kurum kaydı / Eğitmen yönlendirmesi yok","club")};
+    options.AddRange((await Members.GetReferralTeachersAsync(retained)).Select(t=>new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(t.Name+(t.Active?"":" (Pasif)"),t.Id.ToString())));
+    if(Model.AllowUnknown)options.Insert(0,new("Henüz belirtilmemiş","unknown"));
+    var field=Model.Prefix+"RegistrationSource";var fieldId=field.Replace('.','_');
+}
+<div class="@Model.FieldClass">
+    <label for="@fieldId">Üyeyi kim yönlendirdi? <span style="color:var(--admin-accent,#b1593f)">*</span></label>
+    @Html.DropDownList(field,new Microsoft.AspNetCore.Mvc.Rendering.SelectList(options,"Value","Text",Model.Value),"Kayıt kaynağını seçiniz",new{id=fieldId,@class="member-referral-select"})
+    @Html.ValidationMessage(field,null,new{@class="member-form-error"})
+</div>

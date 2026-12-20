@@ -22,19 +22,12 @@
             <label for="member-search">Ad veya Soyad</label>
             <input id="member-search" name="search" type="search" value="@Model.Search" autocomplete="off" placeholder="Üye ara…" />
         </div>
-        <div class="member-filter-field">
-            <label for="member-active">Kayıt durumu</label>
-            <select id="member-active" name="active">
-                <option value="" selected="@(Model.Active == null)">Tümü</option>
-                <option value="true" selected="@(Model.Active == true)">Aktif</option>
-                <option value="false" selected="@(Model.Active == false)">Pasif</option>
-            </select>
-        </div>
+        <label class="member-show-inactive"><input type="checkbox" name="showInactive" value="true" checked="@(!Model.Active.HasValue)" onchange="this.form.requestSubmit()"/> Pasifleri de göster</label>
         <div class="member-filter-actions">
             <button class="member-filter-submit" type="submit">Sorgula</button>
             <a class="member-filter-reset" asp-controller="Member" asp-action="Index">Temizle</a>
         </div>
-        <a asp-controller="Member" asp-action="ExportMembers" asp-route-search="@Model.Search" asp-route-active="@activeValue" class="member-filter-export">
+        <a asp-controller="Member" asp-action="ExportMembers" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" class="member-filter-export">
             <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
             Excel’e Aktar
         </a>
@@ -50,7 +43,7 @@
         <div class="member-list-table-wrapper" role="region" aria-label="Üye listesi" tabindex="0">
             <table class="member-list-table">
                 <caption class="sr-only">Üyelerin iletişim bilgileri ve kayıt durumları</caption>
-                <thead><tr><th scope="col">Ad Soyad</th><th scope="col">Telefon</th><th scope="col">E-posta</th><th scope="col">Kayıt Durumu</th></tr></thead>
+                <thead><tr><th scope="col">Ad Soyad</th><th scope="col">Telefon</th><th scope="col">E-posta</th><th scope="col">Paketler / Kalan Ders</th><th scope="col">Toplam bakiye</th><th scope="col">Kayıt Durumu</th></tr></thead>
                 <tbody>
                     @foreach (var member in Model.Items)
                     {
@@ -60,6 +53,18 @@
                             </th>
                             <td>@(string.IsNullOrWhiteSpace(member.PhoneNumber) ? "—" : member.PhoneNumber)</td>
                             <td>@(string.IsNullOrWhiteSpace(member.Mail) ? "—" : member.Mail)</td>
+                            <td class="member-package-cell">
+                                @if (member.Packages.Count == 0) { <span class="member-package-none">Paket bulunmuyor</span> }
+                                @foreach (var package in member.Packages.Take(2)) {
+                                    @await Html.PartialAsync("_PartialPackageBalance", package)
+                                }
+                                @if (member.Packages.Count > 2) {
+                                    <details class="member-package-more"><summary>Diğer @(member.Packages.Count - 2) paket <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                        @foreach (var package in member.Packages.Skip(2)) { @await Html.PartialAsync("_PartialPackageBalance", package) }
+                                    </details>
+                                }
+                            </td>
+                            <td class="member-total-balance">@foreach(var total in member.Packages.Where(p=>!p.Expired).GroupBy(p=>p.Currency)){<div><strong>@total.Sum(p=>p.Balance).ToString("N2") @total.Key</strong></div>}@if(!member.Packages.Any(p=>!p.Expired)){<span>—</span>}</td>
                             <td>
                                 <span class="member-status @(member.Active ? "member-status-active" : "member-status-inactive")">
                                     @(member.Active ? "Aktif" : "Pasif")
@@ -77,11 +82,11 @@
                 <nav class="member-pagination" aria-label="Üye listesi sayfaları">
                     @if (Model.PageNumber > 1)
                     {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@(Model.PageNumber - 1)" aria-label="Önceki sayfa">‹</a>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@(Model.PageNumber - 1)" aria-label="Önceki sayfa">‹</a>
                     }
                     @if (firstPage > 1)
                     {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="1" aria-label="Sayfa 1">1</a>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="1" aria-label="Sayfa 1">1</a>
                         @if (firstPage > 2)
                         {
                             <span class="member-page-gap">…</span>
@@ -95,7 +100,7 @@
                         }
                         else
                         {
-                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@pageNumber" aria-label="Sayfa @pageNumber">@pageNumber</a>
+                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@pageNumber" aria-label="Sayfa @pageNumber">@pageNumber</a>
                         }
                     }
                     @if (lastPage < Model.TotalPages)
@@ -104,11 +109,11 @@
                         {
                             <span class="member-page-gap">…</span>
                         }
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@Model.TotalPages" aria-label="Son sayfa">@Model.TotalPages</a>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@Model.TotalPages" aria-label="Son sayfa">@Model.TotalPages</a>
                     }
                     @if (Model.PageNumber < Model.TotalPages)
                     {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-page="@(Model.PageNumber + 1)" aria-label="Sonraki sayfa">›</a>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@(Model.PageNumber + 1)" aria-label="Sonraki sayfa">›</a>
                     }
                 </nav>
             }
@@ -116,9 +121,13 @@
     }
     <div class="member-actions">
         <div class="member-actions-start">
-            <button type="button" class="member-action-button" data-member-action="movements" disabled>
+            <button type="button" class="member-action-button" data-member-action="movements" data-url="@Url.Action("Index", "MemberReport")" disabled>
                 <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
                 Hareketler
+            </button>
+            <button type="button" class="member-action-button" data-member-action="packages" data-url="@Url.Action("Index", "MemberPackage")" disabled>
+                <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                Paketleri
             </button>
         </div>
         <div class="member-actions-end">
@@ -153,6 +162,7 @@
     </header>
     <div id="editMemberPanelBody" class="admin-sidepanel-body"></div>
 </dialog>
+
 
 
 @section Scripts {

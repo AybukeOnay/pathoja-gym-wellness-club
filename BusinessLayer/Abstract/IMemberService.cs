@@ -11,10 +11,12 @@ namespace BusinessLayer.Abstract
     {
         Task<List<MemberListDto>> GetMemberListAsync();
         Task<MemberListPageDto> GetMemberListAsync(string? search = null, bool? active = null, int page = 1);
-        Task CreateMemberAsync(MemberCreateDto memberCreateDto);
+        Task<int> CreateMemberAsync(MemberCreateDto memberCreateDto);
         Task DeactivateMemberAsync(int id);
         Task UpdateMemberAsync(MemberUpdateDto memberUpdateDto);
         Task<MemberUpdateDto?> GetMemberForUpdateAsync(int id);
         Task<List<MemberExportDto>> GetMembersForExportAsync(string? search,bool? active);
+        Task<List<MemberListDto>> GetSameNameMembersAsync(MemberCreateDto dto);
+        Task<List<MemberReferralOptionDto>> GetReferralTeachersAsync(int? retainedTeacherId=null);
     }
 }

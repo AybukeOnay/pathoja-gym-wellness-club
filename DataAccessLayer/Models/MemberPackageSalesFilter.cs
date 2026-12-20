@@ -1,0 +1,1 @@
+namespace DataAccessLayer.Models;public class MemberPackageSalesFilter{public string? Category{get;set;}public string? Search{get;set;}public DateOnly? From{get;set;}public DateOnly? To{get;set;}public bool ShowInactive{get;set;}}

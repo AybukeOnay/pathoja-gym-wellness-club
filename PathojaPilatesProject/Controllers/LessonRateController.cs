@@ -1,0 +1,18 @@
+using BusinessLayer.Abstract;using BusinessLayer.DTOs.Reports;using FluentValidation;using Microsoft.AspNetCore.Authorization;using Microsoft.AspNetCore.Mvc;using System.Security.Claims;
+namespace PathojaPilatesProject.Controllers;
+[Authorize(Roles="Admin")]public class LessonRateController:Controller{
+private readonly IReportService _reports;public LessonRateController(IReportService reports)=>_reports=reports;
+private async Task<FixedRatesPageDto> Build(int page,int? tab,int? categoryId,int? capacity,DateOnly? date,string? status,bool history,bool showInactive,string? currency,string? returnUrl){
+var m=await _reports.GetFixedRatesAsync();int Root(int id){var visited=new HashSet<int>();while(visited.Add(id)){var c=m.Categories.FirstOrDefault(c=>c.Id==id);if(c?.ParentId is not int parent)return id;id=parent;}return id;}
+m.Tabs=m.Categories.Where(c=>!c.ParentId.HasValue).ToList();tab??=m.Tabs.FirstOrDefault()?.Id;
+m.FilterCategories=m.Categories.Where(c=>!tab.HasValue||Root(c.Id)==tab).ToList();
+m.LockContext=categoryId.HasValue&&capacity.HasValue;
+m.Rate.CategoryId=categoryId??tab??0;if(capacity is >0 and <=100)m.Rate.ParticipantCount=capacity.Value;
+m.Tab=tab;m.CategoryId=categoryId;m.Capacity=capacity;m.Date=date;m.Status=status is "all" or "passive"?status:"active";m.History=history;m.ShowInactive=showInactive;m.Currency=currency;m.ReturnUrl=Url.IsLocalUrl(returnUrl)?returnUrl:null;
+var day=date??DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,BusinessLayer.Concrete.ReportManager.Zone));
+var rows=m.Items.Where(r=>(!tab.HasValue||Root(r.CategoryId)==tab)&&(!categoryId.HasValue||r.CategoryId==categoryId)&&(!capacity.HasValue||r.Capacity==capacity)&&(string.IsNullOrEmpty(currency)||r.Currency==currency));
+if(history){if(!showInactive)rows=rows.Where(r=>r.Start<=day&&(!r.End.HasValue||day<r.End));else if(date.HasValue)rows=rows.Where(r=>r.Start<=day);}
+else if(m.Status=="active")rows=rows.Where(r=>r.Start<=day&&(!r.End.HasValue||day<r.End));else if(m.Status=="passive")rows=rows.Where(r=>r.End.HasValue&&r.End<=day);else if(date.HasValue)rows=rows.Where(r=>r.Start<=day);
+m.TotalCount=rows.Count();m.Page=Math.Clamp(page,1,Math.Max(1,(int)Math.Ceiling(m.TotalCount/10d)));m.Items=rows.OrderBy(r=>r.Category).ThenBy(r=>r.Capacity).ThenByDescending(r=>r.Start).Skip((m.Page-1)*10).Take(10).ToList();return m;}
+[HttpGet]public async Task<IActionResult> Index(int page=1,int? tab=null,int? categoryId=null,int? capacity=null,DateOnly? date=null,string? status=null,bool history=false,bool showInactive=false,string? currency=null,string? returnUrl=null){if(!ModelState.IsValid)return BadRequest();return View(await Build(page,tab,categoryId,capacity,date,status,history,showInactive,currency,returnUrl));}
+[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Add([Bind(Prefix="Rate")]FixedRateCreateDto rate,string? returnUrl,int? tab,int? categoryId,int? capacity,bool history=false){if(!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var actor))return Forbid();if(categoryId.HasValue&&capacity.HasValue){rate.CategoryId=categoryId.Value;rate.ParticipantCount=capacity.Value;}if(ModelState.IsValid){try{await _reports.AddFixedRateAsync(rate,actor);TempData["SuccessMessage"]="Yeni fiyat kaydedildi.";return RedirectToAction(nameof(Index),new{tab,categoryId,capacity,history,returnUrl=Url.IsLocalUrl(returnUrl)?returnUrl:null});}catch(ValidationException e){foreach(var error in e.Errors)ModelState.AddModelError("",error.ErrorMessage);}}var m=await Build(1,tab,categoryId,capacity,null,null,history,false,null,returnUrl);m.Rate=rate;Response.StatusCode=422;return View("Index",m);}}

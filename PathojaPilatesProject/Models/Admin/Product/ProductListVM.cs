@@ -11,5 +11,7 @@ namespace PathojaPilatesProject.Models.Admin.Product
         public List<SelectListItem> Categories { get; set; } = new();
         public AdminPaginationVM Pagination{ get; set; } = new();
         public string Status { get; set; } = "all";
+        public int? BranchId { get; set; }
+        public List<SelectListItem> Branches { get; set; } = new();
     }
 }

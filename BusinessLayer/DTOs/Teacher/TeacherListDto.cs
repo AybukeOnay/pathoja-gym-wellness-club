@@ -12,7 +12,8 @@ namespace BusinessLayer.DTOs.Teacher
         public string FullName { get; set; } 
         public string Mail { get; set; }      
         public string? PhoneNumber { get; set; } 
-        public string? Image { get; set; }  
+        public string? Image { get; set; }
+        public bool Active { get; set; }
         public List<string> Categories { get; set; }
         public List<string> Branches { get; set; }
     }

@@ -1,4 +1,4 @@
-﻿@model PathojaPilatesProject.Models.Admin.ProductPrice.ProductPriceCreateVM
+﻿@model PathojaPilatesProject.Models.Admin.ProductPrice.TeacherListVM
 @using Microsoft.AspNetCore.Mvc.Rendering
 @using System.Globalization
 
@@ -8,7 +8,7 @@
     var currencies = new SelectList(Model.Options.Currencies, "Id", "Text");
 }
 
-<form asp-controller="ProductPrice" asp-action="AddPrice" method="post" id="createPriceForm" class="price-create-form" asp-antiforgery="true" novalidate>
+<form asp-controller="ProductPrice" asp-action="AddPrice" asp-route-branchId="@(ViewData["BranchId"])" method="post" id="createPriceForm" class="price-create-form" asp-antiforgery="true" novalidate>
     <input asp-for="Price.ProductId" type="hidden" />
     <div class="price-create-context">
         <span>@Model.Options.CategoryName</span>
@@ -20,7 +20,7 @@
         <select asp-for="Price.ProductFeatureId" asp-items="features" data-price-select>
             <option value="">Seçiniz</option>
         </select>
-        <span asp-validation-for="Price.ProductFeatureId" class="price-create-error"></span>
+        <span asp-validation-for="Price.ProductFeatureId" class="price-create-error"></span><small>İptalli ve iptalsiz seçenekler için ayrı fiyat tanımlayınız. Diğer seçeneğin fiyatı değişmez.</small>
     </div>
     <div class="price-create-grid">
         <div class="price-create-field">
@@ -30,6 +30,18 @@
             </select>
             <span asp-validation-for="Price.BranchId"  class="price-create-error"></span>
         </div>
+       @*  <small>
+            Bu fiyat yalnızca seçilen şubede geçerlidir.
+            Diğer şubelerin fiyatları değişmez.
+        </small>
+
+        @if (!Model.Options.Branches.Any())
+        {
+            <p class="price-create-error">
+                Bu kategorinin tanımlı olduğu aktif şube bulunmuyor.
+                Şube Branşları ekranından bağlantı ekleyiniz.
+            </p>
+        } *@
         <div class="price-create-field">
             <label asp-for="Price.CurrencyId">Para birimi <span class="price-required">*</span></label>
             <select asp-for="Price.CurrencyId" asp-items="currencies" data-price-select>
@@ -65,10 +77,9 @@
         <small data-price-discount>Kesin tutar kaydedilirken hesaplanır.</small>
     </div>
     <div class="price-create-info">
-        Yeni fiyat kaydedildiği anda geçerli olur.
-        Aynı tarifenin önceki fiyatı kapatılır; geçmiş kayıt korunur.
-        Bitiş tarihli kampanya seçilirse kampanya sonunda normal fiyat
-        otomatik başlayacak şekilde planlanır.
+        Yeni fiyat seçilen şube, ders seçeneği ve para birimi için geçerli olur.
+        Yalnızca aynı tarifenin önceki fiyatı kapatılır; diğer şubelerin
+        fiyatları ve geçmiş kayıtlar korunur.
     </div>
     <div class="price-create-actions">
         <button type="button" class="price-panel-button" data-price-close>

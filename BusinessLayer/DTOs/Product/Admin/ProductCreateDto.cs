@@ -8,6 +8,7 @@ namespace BusinessLayer.DTOs.Product.Admin
 {
     public class ProductCreateDto
     {
+        public int BranchId { get; set; }
         public int CategoryId { get; set; }
 
         public string Name { get; set; } = string.Empty;

@@ -1,6 +1,6 @@
 ﻿using BusinessLayer.DTOs.Teacher;
 using FluentValidation;
-using PathojaPilatesProject.Models.Teacher;
+using PathojaPilatesProject.Models.Admin.Teacher;
 
 namespace PathojaPilatesProject.ValidationRules.Teacher
 {

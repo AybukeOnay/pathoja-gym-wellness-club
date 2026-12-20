@@ -3,11 +3,18 @@
 <form asp-controller="Product" asp-action="AddProduct" method="post" id="createProductForm" class="product-create-form" asp-antiforgery="true" novalidate>
     <div asp-validation-summary="ModelOnly" class="product-create-error" role="alert"></div>
     <div class="product-create-field">
+        <label asp-for="Product.BranchId">Şube <span class="required-mark" aria-hidden="true">*</span></label>
+        <select asp-for="Product.BranchId" asp-items="Model.Branches" id="create-product-branch" data-product-select data-categories-url="@Url.Action("CategoriesForBranch", "Product")">
+            <option value="">Şube seçiniz</option>
+        </select>
+        <span asp-validation-for="Product.BranchId" class="product-create-error"></span>
+    </div>
+    <div class="product-create-field">
         <label asp-for="Product.CategoryId">Kategori
             <span class="required-mark" aria-hidden="true">*</span>
         </label>
-        <select asp-for="Product.CategoryId" asp-items="Model.Categories" id="create-product-category" data-product-select>
-            <option value="">Kategori seçiniz</option>
+        <select asp-for="Product.CategoryId" asp-items="Model.Categories" id="create-product-category" data-product-select disabled="@(Model.Product.BranchId <= 0)">
+            <option value="">@(Model.Product.BranchId > 0 ? "Kategori seçiniz" : "Önce şube seçiniz")</option>
         </select>
         <span asp-validation-for="Product.CategoryId" class="product-create-error"></span>
     </div>

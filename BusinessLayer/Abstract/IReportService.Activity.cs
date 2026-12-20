@@ -1,0 +1,1 @@
+using BusinessLayer.DTOs.Reports;namespace BusinessLayer.Abstract;public partial interface IReportService{Task<TeacherActivityDto> GetTeacherActivityAsync(int teacher,string? month,int? categoryId,string? search,int page=1,DateOnly? date=null,bool daily=false);}

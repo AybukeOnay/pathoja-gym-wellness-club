@@ -1,0 +1,3 @@
+using DataAccessLayer.Models.Reports;namespace BusinessLayer.DTOs.Reports;
+public class TeacherActivityDto{
+public DateOnly? Date {get;set;}public bool Daily {get;set;}public string PeriodLabel {get;set;}="";public int TeacherId{get;set;}public string Month{get;set;}="";public int? CategoryId{get;set;}public string? Search{get;set;}public int Page{get;set;}public int TotalCount{get;set;}public int LessonCount{get;set;}public int MemberCount{get;set;}public int PendingCount{get;set;}public List<FixedRateOption> Categories{get;set;}=new();public List<TeacherActivityLesson> Items{get;set;}=new();public List<TeacherActivityVisit> Visits{get;set;}=new();public List<ReportDayDto> Days{get;set;}=new();public List<(string Name,int Count)> Members{get;set;}=new();}

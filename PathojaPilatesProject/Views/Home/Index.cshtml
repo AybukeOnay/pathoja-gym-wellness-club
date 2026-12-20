@@ -9,6 +9,7 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/WebSite/App/PathojaApp.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/WebSite/Home/home-popup-event.css" asp-append-version="true" />
 }
 
 @section HeroSection {
@@ -31,7 +32,13 @@
     @await Html.PartialAsync("PartialMemberTestimonials")
 }
 
-@if (Model != null)
-{
-    @await Html.PartialAsync("_HomePopupEvent", Model)
+@section Modals {
+    @if (Model != null)
+    {
+        @await Html.PartialAsync("_HomePopupEvent", Model)
+    }
+}
+
+@section Scripts {
+    <script src="~/js/WebSite/Home/home-popup-event.js" asp-append-version="true"></script>
 }

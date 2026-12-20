@@ -11,5 +11,6 @@ namespace BusinessLayer.DTOs.Product.Admin
         public int? TotalLessonCount { get; set; }
         public int? LessonDurationMinutes { get; set; }
         public bool? IsCancellable { get; set; }
+        public int ParticipantCount { get; set; } = 1;
     }
 }

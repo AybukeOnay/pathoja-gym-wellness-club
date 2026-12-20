@@ -8,19 +8,14 @@ using System.Threading.Tasks;
 namespace BusinessLayer.DTOs.Teacher
 {
     public class TeacherAddDto
-    { 
-        // User bilgileri
-        public string Name { get; set; }
-        public string LastName { get; set; }
-        public string Mail { get; set; }
-        public string Password { get; set; }
+    {
+        public string Name { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Mail { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
         public string? PhoneNumber { get; set; }
-
-        // Teacher bilgileri
-        public IFormFile ImageFile { get; set; }
+        public IFormFile? ImageFile { get; set; }
         public string? Image { get; set; }
-
-        // İlişkiler
         public List<int> CategoryIds { get; set; } = new();
         public List<int> BranchIds { get; set; } = new();
     }

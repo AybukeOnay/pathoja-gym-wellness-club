@@ -31,7 +31,7 @@
         row.addEventListener("click", function (event) {
             const trigger = event.target.closest(".member-row-trigger");
 
-            if (!trigger && event.target.closest("a, button, input, select")) {
+            if (!trigger && event.target.closest("a, button, input, select, details, summary")) {
                 return;
             }
 
@@ -70,5 +70,17 @@
         if (button) button.disabled = true;
 
         form.requestSubmit();
+    });
+
+    list.addEventListener("member:action", function (event) {
+        if (!["packages", "movements"].includes(event.detail.action)) return;
+        const button = list.querySelector('[data-member-action="' + event.detail.action + '"]');
+        const memberId = Number(event.detail.memberId);
+
+        if (!button || !Number.isInteger(memberId) || memberId <= 0) return;
+
+        const url = new URL(button.dataset.url, location.origin);
+        url.searchParams.set("memberId", memberId);
+        location.assign(url);
     });
 });

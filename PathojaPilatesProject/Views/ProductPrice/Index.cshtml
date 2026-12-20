@@ -7,28 +7,16 @@
     var culture =System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     var turkeyTimeZone =TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
     var now = DateTime.UtcNow;
+    var showInactive=bool.TryParse(Context.Request.Query["showInactive"],out var inactive)&&inactive;var selectedId=int.TryParse(Context.Request.Query["featureId"],out var fid)?fid:Model.Prices.Features.FirstOrDefault()?.Id;var date=Context.Request.Query["date"].ToString();
     string FormatDate(DateTime? value)
     {
         if (!value.HasValue)
             return "—";
 
         var utc = DateTime.SpecifyKind(value.Value,DateTimeKind.Utc);
-        return TimeZoneInfo.ConvertTimeFromUtc(utc, turkeyTimeZone).ToString("dd.MM.yyyy HH:mm:ss");
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, turkeyTimeZone).ToString("dd.MM.yyyy HH:mm");
     }
 
-    string PriceStatus(BusinessLayer.DTOs.ProductPrice.Admin.ProductPriceListDto price)
-    {
-        if (!price.Active)
-            return price.StartDate > now ? "İptal" : "Pasif";
-
-        if (price.StartDate > now)
-            return "Planlandı";
-
-        if (price.EndDate.HasValue && price.EndDate.Value <= now)
-            return "Süresi doldu";
-
-        return "Geçerli";
-    }
 }
 
 @section Styles {
@@ -42,21 +30,17 @@
         <div>
             <p class="product-price-category">@Model.Prices.CategoryName</p>
             <h1 id="product-price-title">@Model.Prices.ProductName</h1>
-            <p>Güncel ve geçmiş dönem fiyatları</p>
+            
         </div>
-        <a asp-controller="Product" asp-action="Index" class="product-price-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Paketlere dön</a>
+        <a asp-controller="Product" asp-action="Index" asp-route-branchId="@Model.BranchId" class="product-price-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Paketlere dön</a>
     </header>
 
-    @if (!Model.Prices.CanDefinePrice)
-    {
-        <p class="product-price-notice">
-            Yeni fiyat tanımlamak için paket ve kategorisi aktif olmalı,
-            kategori alt kategori içermemeli ve pakette aktif bir ders
-            seçeneği bulunmalıdır.
-        </p>
-    }
+    <nav class="price-tabs" aria-label="Paket seçenekleri">@foreach(var tab in Model.Prices.Features){<a asp-route-productId="@Model.Prices.ProductId" asp-route-branchId="@Model.BranchId" asp-route-featureId="@tab.Id" asp-route-showInactive="@showInactive.ToString().ToLowerInvariant()" class="@(tab.Id==selectedId?"is-active":null)">@tab.Name</a>}</nav>
+    <form method="get" class="price-filters" data-report-filter><input type="hidden" name="productId" value="@Model.Prices.ProductId"/><input type="hidden" name="branchId" value="@Model.BranchId"/><input type="hidden" name="featureId" value="@selectedId"/><label>Tarih<input type="date" name="date" value="@date"/></label><label class="price-check"><input type="checkbox" name="showInactive" value="true" checked="@showInactive"/> Pasifleri de göster</label><button class="price-panel-button">Göster</button></form>
+    @foreach(var feature in Model.Prices.Features.Where(f=>f.Id==selectedId)){
+    <section class="price-history-group" aria-label="@feature.Name">
 
-    @if (Model.Prices.Items.Count == 0)
+    @if (feature.History.Count == 0)
     {
         <div class="product-price-empty">
             Bu pakete henüz fiyat tanımlanmamış.
@@ -68,10 +52,9 @@
             <table class="product-price-table">
                 <thead>
                     <tr>
-                        <th scope="col">Ders seçeneği</th>
                         <th scope="col">Şube</th>
-                        <th scope="col">Eğitmen</th>
-                        <th scope="col">Normal fiyat</th>
+                        
+                        <th scope="col">Paket fiyatı</th>
                         <th scope="col">Satış fiyatı</th>
                         <th scope="col">Kampanya</th>
                         <th scope="col">Geçerlilik başlangıcı</th>
@@ -80,29 +63,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var price in Model.Prices.Items)
+                    @foreach (var price in feature.History)
                     {
                         <tr>
-                            <td>
-                                @if (price.ProductFeatureId.HasValue)
-                                {
-                                    <strong>
-                                        @(price.TotalLessonCount?.ToString() ?? "—") ders
-                                    </strong>
-
-                                    <small class="product-price-note">
-                                        @(price.LessonDurationMinutes.HasValue ? $"{price.LessonDurationMinutes} dk" : "Süre belirtilmemiş")
-                                        ·
-                                        @(price.IsCancellable.HasValue ? (price.IsCancellable.Value ? "İptal hakkı var" : "İptal hakkı yok") : "İptal hakkı belirtilmemiş")
-                                    </small>
-                                }
-                                else
-                                {
-                                    <span>Ders seçeneği eşleştirilmemiş</span>
-                                }
-                            </td>
                             <td>@price.BranchName</td>
-                            <td>@(price.TeacherName ?? "Genel tarife")</td>
+                            
                             <td class="product-price-amount">
                                 @price.Price.ToString("N2", culture)
                                 @price.CurrencyCode
@@ -116,7 +81,7 @@
                             <td class="product-price-date">@(price.EndDate.HasValue ? FormatDate(price.EndDate) : "Bitiş belirlenmedi")</td>
                             <td>
                                 <span class="product-price-status @(price.Active ? "is-active" : "")">
-                                    @PriceStatus(price)
+                                    @(price.Active && price.StartDate<=now && (!price.EndDate.HasValue || price.EndDate>now)?"Aktif":"Pasif")
                                 </span>
                             </td>
                         </tr>
@@ -126,11 +91,13 @@
         </div>
     }
 
-    @await Html.PartialAsync("PartialAdminPagination", Model.Pagination)
+    @await Html.PartialAsync("PartialAdminPagination", new PathojaPilatesProject.Models.Admin.Common.AdminPaginationVM{Controller="ProductPrice",ItemLabel="fiyat kaydı",PageNumber=feature.Page,PageSize=10,TotalCount=feature.TotalCount,Filters=new(){["productId"]=Model.Prices.ProductId.ToString(),["branchId"]=Model.BranchId?.ToString(),["featureId"]=feature.Id.ToString(),["showInactive"]=showInactive.ToString().ToLowerInvariant(),["date"]=date}})
+    </section>
+    }
     <div class="price-page-actions">
         @if (Model.Prices.CanDefinePrice)
         {
-            <button type="button" id="new-price-button" class="price-panel-button price-panel-primary" data-url="@Url.Action("AddPrice", "ProductPrice", new { productId = Model.Prices.ProductId })">
+            <button type="button" id="new-price-button" class="price-panel-button price-panel-primary" data-url="@Url.Action("AddPrice", "ProductPrice", new { productId = Model.Prices.ProductId, branchId = Model.BranchId })">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 Yeni Fiyat
             </button>
@@ -149,5 +116,6 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    <script src="~/js/Admin/Reports/report-page-controls.js" asp-append-version="true"></script>
     <script src="~/js/Admin/ProductPrice/product-price-create-panel.js" asp-append-version="true"></script>
 }

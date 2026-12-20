@@ -1,0 +1,1 @@
+using DataAccessLayer.Models.Reports;namespace DataAccessLayer.Abstract;public partial interface IReportDal{Task<TeacherActivitySource> GetTeacherActivityAsync(int teacher,DateTime from,DateTime to);}
