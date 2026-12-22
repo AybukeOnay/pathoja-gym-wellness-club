@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const form=document.querySelector("[data-lesson-form]");if(!form)return;
     const submit=form.querySelector('[type="submit"]'),initialDisabled=submit.disabled,label=submit.textContent;
     const assignment=form.querySelector('[name="Lesson.CategoryBranchId"]'),pack=form.querySelector('[data-package-select]');
-    const attended=form.querySelector('[data-attended-packages]'),absent=form.querySelector('[data-absent-packages]'),reason=form.querySelector('[name="Lesson.ExceptionReason"]');
+    const attended=form.querySelector('[data-attended-packages]'),absent=form.querySelector('[data-absent-packages]');
     const start=form.querySelector('[name="Lesson.StartTime"]'),changeReason=form.querySelector('[data-change-reason]');
     const data=JSON.parse(form.querySelector('[data-lesson-package-options]').textContent);let sending=false,baseline;
     const ids=select=>Array.from(select.selectedOptions).map(o=>Number(o.value));
@@ -10,12 +10,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     const refresh=select=>{if(window.jQuery?.fn.select2)window.jQuery(select).trigger("change.select2");};
     const signature=()=>JSON.stringify(Array.from(new FormData(form)).filter(([k])=>!["__RequestVerificationToken","Lesson.ChangeReason","Lesson.Revision","Lesson.Id"].includes(k)).sort());
     function fill(select,options,selected){select.replaceChildren();options.forEach(o=>select.add(new Option(o.text,String(o.id),false,selected.includes(o.id))));refresh(select);}
-    function members(keep=true){const p=current(),a=keep?ids(attended):[],b=keep?ids(absent):[];const pool=p?data.memberPackages.filter(m=>m.key===p.key):[];fill(attended,pool,a);fill(absent,pool.filter(m=>!a.includes(m.id)),p?.isCancellable?[]:b);update();}
+    function members(keep=true){const p=current(),a=keep?ids(attended):[],b=keep?ids(absent):[];const pool=p?data.memberPackages.filter(m=>m.key===p.key):[];fill(attended,pool,a);fill(absent,pool.filter(m=>!a.includes(m.id)),canAbsent(p)?b:[]);update();}
     function packages(keep=false){const old=pack.value;pack.replaceChildren(new Option("Seçiniz",""));data.packages.filter(p=>String(p.categoryBranchId)===assignment.value).forEach(p=>pack.add(new Option(p.text,String(p.id),false,keep&&String(p.id)===old)));pack.disabled=!assignment.value;refresh(pack);members(keep);}
-    function update(){const p=current(),a=ids(attended),b=p?.isCancellable?[]:ids(absent);form.querySelector('[data-absent-field]').hidden=!p||p.isCancellable||p.capacity===1;absent.disabled=!p||p.isCancellable||p.capacity===1;
-        form.querySelector('[data-absence-reason-field]').hidden=b.length===0;reason.disabled=b.length===0;
+    const canAbsent=p=>!!p&&p.capacity>1&&(!p.isCancellable||p.capacity>=3);
+    function update(){const p=current(),a=ids(attended),b=canAbsent(p)?ids(absent):[];form.querySelector('[data-absent-field]').hidden=!canAbsent(p);absent.disabled=!canAbsent(p);
         const changes=form.dataset.requireChange!=="true"||form.dataset.allowResubmit==="true"||form.querySelector('.field-validation-error,.validation-summary-errors')||baseline!==signature();
-        submit.disabled=initialDisabled||sending||!p||a.length<1||a.length>p.capacity||a.length+b.length<p.capacity||b.length>p.capacity||b.some(id=>a.includes(id))||b.length>0&&reason.value.trim().length<5||changeReason&&changeReason.value.trim().length<5||!changes;
+        submit.disabled=initialDisabled||sending||!p||a.length<1||a.length>p.capacity||b.length>p.capacity||b.some(id=>a.includes(id))||changeReason&&changeReason.value.trim().length<5||!changes;
         const names=values=>values.map(id=>data.memberPackages.find(m=>m.id===id)?.text||"Üye").join("; ");
         form.querySelector('[data-charge-preview]').textContent=a.length?"Onayda hak düşülecek katılanlar: "+names(a)+(b.length?" · Katılmadan hak düşülecekler: "+names(b):""):"Önce ders ve katılan üyeleri seçiniz.";
     }

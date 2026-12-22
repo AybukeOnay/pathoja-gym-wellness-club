@@ -134,6 +134,7 @@ namespace BusinessLayer.Concrete
             });
         }
 
+        public Task<List<DataAccessLayer.Models.MemberPackageVariantOption>> GetSaleVariantsAsync(int productId,int? memberId,int? branchId)=>_groupDal.GetSaleVariantsAsync(productId,memberId,branchId);
         public Task<List<string>> GetSaleCategoriesAsync(int? productId,int? memberId,int? branchId)=>_groupDal.GetSaleCategoriesAsync(productId,memberId,branchId);
         public async Task<MemberPackageSalesPageDto> GetSalesAsync(int? productId, int? memberId, int? groupId, int page, int? branchId = null, DataAccessLayer.Models.MemberPackageSalesFilter? filter = null)
         {

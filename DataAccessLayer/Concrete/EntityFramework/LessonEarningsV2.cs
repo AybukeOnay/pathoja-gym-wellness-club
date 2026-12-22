@@ -31,8 +31,9 @@ public static class LessonEarningsV2
         var ownPercentage=performing?.ReferralPercentage.HasValue==true && refs.Values.Any(id=>id==lesson.TeacherId);
         var fixedCapacity=ownPercentage?debits.Count(m=>refs[m.MemberPackageId]!=lesson.TeacherId):source.ParticipantCount;
         var needsFixed=(performing?.UseFixedRate??true) && fixedCapacity>0;
-        var rate=needsFixed?await FixedLessonEarningsWorkflow.FindRateAsync(db,source.Product.CategoryId,fixedCapacity,currency,lesson.StartTime):null;
-        var missingRate=needsFixed && rate==null;
+        var customFixed=needsFixed&&performing?.FixedAmount.HasValue==true&&performing.FixedCurrencyId==currency?performing.FixedAmount:null;
+        var rate=needsFixed&&!customFixed.HasValue?await FixedLessonEarningsWorkflow.FindRateAsync(db,source.Product.CategoryId,fixedCapacity,currency,lesson.StartTime):null;
+        var missingRate=needsFixed && !customFixed.HasValue && rate==null;
         if(old!=null){db.Set<LessonEarningBatch>().Add(CloneReturn(old,lesson.Revision,actor,reason));await db.SaveChangesAsync();}
         if(legacy!=null){db.FixedLessonEarning.Add(new(){LessonSessionId=legacy.LessonSessionId,LessonRevision=lesson.Revision,TeacherId=legacy.TeacherId,LessonTime=legacy.LessonTime,CategoryId=legacy.CategoryId,ParticipantCount=legacy.ParticipantCount,CurrencyId=legacy.CurrencyId,CurrencyCode=legacy.CurrencyCode,FixedLessonRateId=legacy.FixedLessonRateId,Revenue=legacy.Revenue,TeacherAmount=legacy.TeacherAmount,ClubAmount=legacy.ClubAmount,IsReturn=true,ReversesEarningId=legacy.Id,SourceMovementIds=legacy.SourceMovementIds,MemberNames=legacy.MemberNames,PackageName=legacy.PackageName,ReferralSharePending=legacy.ReferralSharePending,ActorUserId=actor,RecordedAt=DateTime.UtcNow,Reason=reason});await db.SaveChangesAsync();}
         if(missingRate)return false;
@@ -40,7 +41,7 @@ public static class LessonEarningsV2
         var batch=new LessonEarningBatch{LessonSessionId=lesson.Id,LessonRevision=lesson.Revision,PerformingTeacherId=lesson.TeacherId,LessonTime=lesson.StartTime,CategoryId=source.Product.CategoryId,ParticipantCount=source.ParticipantCount,CurrencyId=currency,CurrencyCode=source.CurrencyCode,FixedLessonRateId=rate?.Id,Revenue=revenue,SourceMovementIds=key,ReferralSnapshotJson=JsonSerializer.Serialize(refs),MemberNames=string.Join(", ",debits.Select(m=>m.MemberPackage.MemberNameAtSale)),PackageName=source.ProductName,ActorUserId=actor,RecordedAt=DateTime.UtcNow,Reason=reason};
         var payouts=new Dictionary<int,LessonEarningPayout>();
         LessonEarningPayout Pay(int teacher){if(!payouts.TryGetValue(teacher,out var pay)){pay=new(){TeacherId=teacher,TeacherEarningAgreementId=agreements.GetValueOrDefault(teacher)?.Id};payouts[teacher]=pay;}return pay;}
-        var performer=Pay(lesson.TeacherId);performer.BasisAmount=revenue;performer.FixedAmount=rate?.Amount??0m;
+        var performer=Pay(lesson.TeacherId);performer.BasisAmount=revenue;performer.FixedAmount=customFixed??rate?.Amount??0m;
         foreach(var group in debits.Where(m=>refs[m.MemberPackageId].HasValue).GroupBy(m=>refs[m.MemberPackageId]!.Value))
         {
             var agreement=agreements[group.Key];if(agreement?.ReferralPercentage==null)continue;

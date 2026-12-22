@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded',()=>{if(!document.body.classList.contains('teacher-panel'))return;document.querySelectorAll('.report-table,.history-table-wrapper table').forEach(table=>{const headings=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());table.querySelectorAll('tbody tr').forEach(row=>[...row.cells].forEach((cell,i)=>{if(cell.colSpan===1)cell.dataset.mobileLabel=headings[i]||'';}));});});
+document.addEventListener('DOMContentLoaded',()=>{if(!document.body.classList.contains('teacher-panel'))return;document.querySelectorAll('.report-table,.history-table-wrapper table,.member-list-table').forEach(table=>{const headings=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());table.querySelectorAll('tbody tr').forEach(row=>[...row.cells].forEach((cell,i)=>{if(cell.colSpan===1)cell.dataset.mobileLabel=headings[i]||'';}));});});
 ﻿document.addEventListener("DOMContentLoaded", function () {
     const body = document.body;
     const toggle = document.querySelector("[data-admin-menu-toggle]");

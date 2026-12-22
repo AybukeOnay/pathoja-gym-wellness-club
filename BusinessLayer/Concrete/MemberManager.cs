@@ -86,11 +86,12 @@ namespace BusinessLayer.Concrete
             return _mapper.Map<List<MemberListDto>>(orderedMembers);
         }
 
-        public async Task<MemberListPageDto> GetMemberListAsync(string? search = null, bool? active = null, int page = 1)
+        public async Task<MemberListPageDto> GetMemberListAsync(string? search = null, bool? active = null, int page = 1,int pageSize=5,DataAccessLayer.Models.MemberListFilter? filter=null)
         {
-            const int pageSize = 5;
+            pageSize=pageSize is 30 or 50?pageSize:5;filter??=new();
+            var options=await _memberDal.GetMemberFilterOptionsAsync();
             search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
-            var result = await _memberDal.GetPageAsync(search, active, page, pageSize);
+            var result = await _memberDal.GetPageAsync(search, active, page, pageSize,filter);
             var items = _mapper.Map<List<MemberListDto>>(result.items);
             var packages = await _memberDal.GetPackageBalancesAsync(items.Select(x => x.Id).ToList());
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")));
@@ -109,7 +110,7 @@ namespace BusinessLayer.Concrete
 
             return new MemberListPageDto
             {
-                Items = items,
+                Items = items,Filter=filter,Categories=options.Categories.OrderBy(c=>c.Text).ToList(),Branches=options.Branches,
                 Search = search,
                 Active = active,
                 PageNumber = result.pageNumber,
@@ -118,10 +119,10 @@ namespace BusinessLayer.Concrete
             };
         }
 
-        public async Task<List<MemberExportDto>> GetMembersForExportAsync(string? search, bool? active)
+        public async Task<List<MemberExportDto>> GetMembersForExportAsync(string? search, bool? active,DataAccessLayer.Models.MemberListFilter? filter=null)
         {
             search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
-            var members = await _memberDal.GetMembersForExportAsync(search, active);
+            var members = await _memberDal.GetMembersForExportAsync(search, active,filter);
             return _mapper.Map<List<MemberExportDto>>(members);
         }
 
@@ -198,4 +199,5 @@ namespace BusinessLayer.Concrete
         }
     }
 }
+
 

@@ -4,6 +4,7 @@ public class TeacherEarningAgreement
     public int Id {get;set;} public int TeacherId {get;set;} public Teacher Teacher {get;set;}=null!;
     public Guid RequestId {get;set;}
     public bool UseFixedRate {get;set;}=true;
+    public decimal? FixedAmount {get;set;} public int? FixedCurrencyId {get;set;} public Currency? FixedCurrency {get;set;}
     public decimal? ReferralPercentage {get;set;}
     public DateOnly StartDate {get;set;} public DateOnly? EndDate {get;set;}
     public int? CreatedByUserId {get;set;} public User? CreatedByUser {get;set;}

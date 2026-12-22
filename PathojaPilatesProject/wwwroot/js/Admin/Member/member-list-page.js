@@ -84,3 +84,4 @@
         location.assign(url);
     });
 });
+document.addEventListener('DOMContentLoaded',()=>{const form=document.querySelector('.member-list-filters');if(!form)return;form.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>form.requestSubmit()));document.querySelector('[data-member-page-size]')?.addEventListener('change',e=>{const u=new URL(location.href);u.searchParams.set('pageSize',e.target.value);u.searchParams.set('page','1');location.assign(u);});});

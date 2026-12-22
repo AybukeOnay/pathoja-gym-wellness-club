@@ -15,6 +15,7 @@ public DateOnly? Date {get;set;}public bool Daily {get;set;}public string Period
     public int PendingCount {get;set;} public List<FixedRateOption> Categories {get;set;}=new();public EarningsQuery Filter {get;set;}=new();
     public int LegacyLessonCount {get;set;}public int UnknownCount {get;set;}public int LessonCount {get;set;}public int TotalCount {get;set;}public int PageNumber {get;set;}
     public List<TeacherEarningRecord> Items {get;set;}=new();public List<CommissionRuleDto> Rules {get;set;}=new();
+    public List<FixedRateOption> AgreementCurrencies {get;set;}=new();
     public TeacherAgreementEditDto Agreement {get;set;}=new();
     public List<TeacherAgreementRow> Agreements {get;set;}=new();
     public TeacherCommissionCreateDto Rule {get;set;}=new();

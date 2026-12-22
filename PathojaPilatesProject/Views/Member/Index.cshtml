@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Üyeler";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var admin=User.IsInRole("Admin");
     var activeValue = Model.Active?.ToString().ToLowerInvariant();
     var firstPage = Math.Max(1, Model.PageNumber - 2);
     var lastPage = Math.Min(Model.TotalPages, Model.PageNumber + 2);
@@ -27,10 +28,13 @@
             <button class="member-filter-submit" type="submit">Sorgula</button>
             <a class="member-filter-reset" asp-controller="Member" asp-action="Index">Temizle</a>
         </div>
-        <a asp-controller="Member" asp-action="ExportMembers" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" class="member-filter-export">
+        @if(admin){<a asp-controller="Member" asp-action="ExportMembers" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-categoryId="@Model.Filter.CategoryId" asp-route-branchId="@Model.Filter.BranchId" asp-route-packageState="@Model.Filter.PackageState" class="member-filter-export">
             <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
             Excel’e Aktar
-        </a>
+        </a>}
+        <div class="member-filter-field"><label>Kategori</label><select name="categoryId"><option value="">Tümü</option>@foreach(var c in Model.Categories){<option value="@c.Id" selected="@(Model.Filter.CategoryId==c.Id)">@c.Text</option>}</select></div>
+        <div class="member-filter-field"><label>Şube</label><select name="branchId"><option value="">Tümü</option>@foreach(var b in Model.Branches){<option value="@b.Id" selected="@(Model.Filter.BranchId==b.Id)">@b.Text</option>}</select></div>
+        <div class="member-filter-field"><label>Paket durumu</label><select name="packageState"><option value="all">Tümü</option><option value="active" selected="@(Model.Filter.PackageState=="active")">Aktif paketi olanlar</option><option value="low" selected="@(Model.Filter.PackageState=="low")">Dersi azalanlar (2 ve altı)</option><option value="none" selected="@(Model.Filter.PackageState=="none")">Aktif paketi olmayanlar</option></select></div><input type="hidden" name="pageSize" value="@Model.PageSize"/>
     </form>
     @if (Model.Items.Count == 0)
     {
@@ -43,7 +47,7 @@
         <div class="member-list-table-wrapper" role="region" aria-label="Üye listesi" tabindex="0">
             <table class="member-list-table">
                 <caption class="sr-only">Üyelerin iletişim bilgileri ve kayıt durumları</caption>
-                <thead><tr><th scope="col">Ad Soyad</th><th scope="col">Telefon</th><th scope="col">E-posta</th><th scope="col">Paketler / Kalan Ders</th><th scope="col">Toplam bakiye</th><th scope="col">Kayıt Durumu</th></tr></thead>
+                <thead><tr><th scope="col">Ad Soyad</th><th scope="col">Telefon</th><th scope="col">E-posta</th>@if(admin){<th scope="col">Paketler / Kalan Ders</th><th scope="col">Toplam bakiye</th>}<th scope="col">Kayıt Durumu</th></tr></thead>
                 <tbody>
                     @foreach (var member in Model.Items)
                     {
@@ -53,7 +57,7 @@
                             </th>
                             <td>@(string.IsNullOrWhiteSpace(member.PhoneNumber) ? "—" : member.PhoneNumber)</td>
                             <td>@(string.IsNullOrWhiteSpace(member.Mail) ? "—" : member.Mail)</td>
-                            <td class="member-package-cell">
+                            @if(admin){<td class="member-package-cell">
                                 @if (member.Packages.Count == 0) { <span class="member-package-none">Paket bulunmuyor</span> }
                                 @foreach (var package in member.Packages.Take(2)) {
                                     @await Html.PartialAsync("_PartialPackageBalance", package)
@@ -65,7 +69,7 @@
                                 }
                             </td>
                             <td class="member-total-balance">@foreach(var total in member.Packages.Where(p=>!p.Expired).GroupBy(p=>p.Currency)){<div><strong>@total.Sum(p=>p.Balance).ToString("N2") @total.Key</strong></div>}@if(!member.Packages.Any(p=>!p.Expired)){<span>—</span>}</td>
-                            <td>
+                            }<td>
                                 <span class="member-status @(member.Active ? "member-status-active" : "member-status-inactive")">
                                     @(member.Active ? "Aktif" : "Pasif")
                                 </span>
@@ -75,52 +79,11 @@
                 </tbody>
             </table>
         </div>
-        <div class="member-list-bottom">
-            <p>Toplam @Model.TotalCount üye · @Model.FirstItem–@Model.LastItem gösteriliyor</p>
-            @if (Model.TotalPages > 1)
-            {
-                <nav class="member-pagination" aria-label="Üye listesi sayfaları">
-                    @if (Model.PageNumber > 1)
-                    {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@(Model.PageNumber - 1)" aria-label="Önceki sayfa">‹</a>
-                    }
-                    @if (firstPage > 1)
-                    {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="1" aria-label="Sayfa 1">1</a>
-                        @if (firstPage > 2)
-                        {
-                            <span class="member-page-gap">…</span>
-                        }
-                    }
-                    @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
-                    {
-                        if (pageNumber == Model.PageNumber)
-                        {
-                            <span class="member-page-current" aria-current="page" aria-label="Sayfa @pageNumber">@pageNumber</span>
-                        }
-                        else
-                        {
-                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@pageNumber" aria-label="Sayfa @pageNumber">@pageNumber</a>
-                        }
-                    }
-                    @if (lastPage < Model.TotalPages)
-                    {
-                        @if (lastPage < Model.TotalPages - 1)
-                        {
-                            <span class="member-page-gap">…</span>
-                        }
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@Model.TotalPages" aria-label="Son sayfa">@Model.TotalPages</a>
-                    }
-                    @if (Model.PageNumber < Model.TotalPages)
-                    {
-                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-active="@activeValue" asp-route-showInactive="@(!Model.Active.HasValue)" asp-route-page="@(Model.PageNumber + 1)" aria-label="Sonraki sayfa">›</a>
-                    }
-                </nav>
-            }
-        </div>
     }
+    @await Html.PartialAsync("PartialAdminPagination",new PathojaPilatesProject.Models.Admin.Common.AdminPaginationVM{Controller="Member",ItemLabel="üye",PageNumber=Model.PageNumber,PageSize=Model.PageSize,TotalCount=Model.TotalCount,Filters=new(){["search"]=Model.Search,["showInactive"]=(!Model.Active.HasValue).ToString(),["categoryId"]=Model.Filter.CategoryId?.ToString(),["branchId"]=Model.Filter.BranchId?.ToString(),["packageState"]=Model.Filter.PackageState,["pageSize"]=Model.PageSize.ToString()}})
+    <label class="member-page-size">Sayfada <select data-member-page-size>@foreach(var size in new[]{5,30,50}){<option value="@size" selected="@(Model.PageSize==size)">@size</option>}</select> üye</label>
     <div class="member-actions">
-        <div class="member-actions-start">
+        @if(admin){<div class="member-actions-start">
             <button type="button" class="member-action-button" data-member-action="movements" data-url="@Url.Action("Index", "MemberReport")" disabled>
                 <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
                 Hareketler
@@ -130,7 +93,7 @@
                 Paketleri
             </button>
         </div>
-        <div class="member-actions-end">
+        }<div class="member-actions-end">
             <a asp-controller="Member" asp-action="AddMember" class="member-action-button member-action-primary">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 Yeni Üye
@@ -139,18 +102,18 @@
                 <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                 Düzenle
             </button>
-            <button type="button" class="member-action-button" data-member-action="deactivate" disabled>
+            @if(admin){<button type="button" class="member-action-button" data-member-action="deactivate" disabled>
                 <i class="fa-solid fa-user-slash" aria-hidden="true"></i>
                 Pasife Al
-            </button>
+            </button>}
         </div>
     </div>
-    <form id="member-deactivate-form" asp-controller="Member" asp-action="DeactivateMember" method="post" asp-antiforgery="true" hidden>
+    @if(admin){<form id="member-deactivate-form" asp-controller="Member" asp-action="DeactivateMember" method="post" asp-antiforgery="true" hidden>
         <input type="hidden" name="id" id="member-deactivate-id" />
         <input type="hidden" name="search" value="@Model.Search" />
         <input type="hidden" name="active" value="@activeValue" />
         <input type="hidden" name="page" value="@Model.PageNumber" />
-    </form>
+    </form>}
 </section>
 
 <dialog id="editMemberPanel" class="admin-sidepanel" aria-labelledby="edit-member-title">

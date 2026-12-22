@@ -28,12 +28,14 @@
         <span asp-validation-for="Mail" class="member-edit-error"></span>
     </div>
 
+    @if(User.IsInRole("Admin")){
     @await Html.PartialAsync("_PartialMemberReferral",new PathojaPilatesProject.Models.Admin.Member.MemberReferralVM{Value=Model.RegistrationSource,FieldClass="member-edit-field",AllowUnknown=Model.RegistrationSource=="unknown"})
     <div class="member-edit-status">
         <input asp-for="Active" />
         <label asp-for="Active">Üye aktif</label>
     </div>
 
+    }
     <div class="member-edit-actions">
         <button type="button" class="member-action-button" data-member-panel-close>Vazgeç</button>
         <button type="submit" class="member-action-button member-action-primary" disabled>Kaydet</button>

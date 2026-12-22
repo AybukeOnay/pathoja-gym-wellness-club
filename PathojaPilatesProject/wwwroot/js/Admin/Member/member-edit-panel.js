@@ -19,7 +19,7 @@
             mail: form.elements.namedItem("Mail").value.trim(),
             active: form.querySelector(
                 'input[type="checkbox"][name="Active"]'
-            ).checked
+            )?.checked??false
         });
     }
 

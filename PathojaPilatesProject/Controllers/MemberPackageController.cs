@@ -31,13 +31,13 @@ namespace PathojaPilatesProject.Controllers
                 return BadRequest();
             }
 
-            filter??=new();if(filter.Search?.Length>100||filter.Category?.Length>200||filter.From>filter.To)return BadRequest();
+            filter??=new();if(filter.Variant!=null&&!System.Text.RegularExpressions.Regex.IsMatch(filter.Variant,@"^[1-9][0-9]{0,5}-[1-9][0-9]{0,2}-[01]$"))return BadRequest();if(productId.HasValue)filter.Category=null;if(filter.Search?.Length>100||filter.Category?.Length>200||filter.From>filter.To)return BadRequest();
             var result = await _memberPackageService.GetSalesAsync(productId, memberId, groupId, page, branchId,filter);
             var categories=await _memberPackageService.GetSaleCategoriesAsync(productId,memberId,branchId);
 
             return View(new MemberPackageListVM
             {
-                BranchId = branchId,GroupId=groupId,Categories=categories,Filter=filter,
+                BranchId = branchId,GroupId=groupId,Categories=categories,Filter=filter,Variants=productId.HasValue?await _memberPackageService.GetSaleVariantsAsync(productId.Value,memberId,branchId):new(),
                 ProductId = productId,
                 MemberId = memberId,
                 Items = result.Items,Balances=result.Balances,
@@ -53,7 +53,7 @@ namespace PathojaPilatesProject.Controllers
                     {
                         ["productId"] = productId?.ToString(),
                         ["memberId"] = memberId?.ToString(),
-                        ["groupId"] = groupId?.ToString(),["category"]=filter.Category,["search"]=filter.Search,["from"]=filter.From?.ToString("yyyy-MM-dd"),["to"]=filter.To?.ToString("yyyy-MM-dd"),["showInactive"]=filter.ShowInactive.ToString(),
+                        ["groupId"] = groupId?.ToString(),["category"]=filter.Category,["variant"]=filter.Variant,["search"]=filter.Search,["from"]=filter.From?.ToString("yyyy-MM-dd"),["to"]=filter.To?.ToString("yyyy-MM-dd"),["showInactive"]=filter.ShowInactive.ToString(),
                         ["branchId"] = branchId?.ToString()
                     }
                 }

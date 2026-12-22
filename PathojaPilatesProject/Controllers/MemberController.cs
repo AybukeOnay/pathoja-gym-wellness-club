@@ -9,7 +9,8 @@ using PathojaPilatesProject.Models.Admin.Member;
 
 namespace PathojaPilatesProject.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Teacher")]
+    [ServiceFilter(typeof(PathojaPilatesProject.Filters.MemberTeacherAccessFilter))]
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
@@ -24,11 +25,13 @@ namespace PathojaPilatesProject.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, bool? active, int page = 1, bool showInactive=false)
+        public async Task<IActionResult> Index(string? search, bool? active, int page = 1, bool showInactive=false,int pageSize=5,[FromQuery] DataAccessLayer.Models.MemberListFilter? filter=null)
         {
             if(!ModelState.IsValid) return BadRequest("Filtre veya sayfa değeri geçersiz");
+            if(pageSize is not (5 or 30 or 50)||filter?.CategoryId is <=0||filter?.BranchId is <=0||filter?.PackageState is not (null or "" or "all" or "active" or "low" or "none"))return BadRequest("Geçersiz filtre.");
             active=showInactive||active==false?null:true;
-            var model = await _memberService.GetMemberListAsync(search, active, page);
+            var model = await _memberService.GetMemberListAsync(search, active, page,pageSize,filter);
+            if(!User.IsInRole("Admin"))foreach(var member in model.Items)member.Packages.Clear();
             return View(model);
         }
 
@@ -66,6 +69,7 @@ namespace PathojaPilatesProject.Controllers
             }
         }
 
+        [Authorize(Roles="Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeactivateMember(int id, string? search, bool? active, int page = 1)
@@ -110,6 +114,7 @@ namespace PathojaPilatesProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditMember(MemberUpdateDto model)
         {
+            if(!User.IsInRole("Admin")){var original=await _memberService.GetMemberForUpdateAsync(model.Id);if(original==null)return NotFound();model.Active=original.Active;model.RegistrationSource=original.RegistrationSource;ModelState.Remove(nameof(model.Active));ModelState.Remove(nameof(model.RegistrationSource));}
             if (model.Id <= 0)
                 return BadRequest("Geçersiz üye bilgisi.");
 
@@ -141,19 +146,21 @@ namespace PathojaPilatesProject.Controllers
             }
         }
 
+        [Authorize(Roles="Admin")]
         [HttpGet]
-        public async Task<IActionResult> ExportMembers(string? search, bool? active)
+        public async Task<IActionResult> ExportMembers(string? search, bool? active,[FromQuery] DataAccessLayer.Models.MemberListFilter? filter=null)
         {
             if (!ModelState.IsValid)
                 return BadRequest("Geçersiz filtre bilgisi.");
 
-            var members = await _memberService.GetMembersForExportAsync(search,active);
+            var members = await _memberService.GetMembersForExportAsync(search,active,filter);
             var file = _memberExcelService.CreateMemberList(members);
             var fileName =
                 $"Pathoja-Uyeler-{DateTime.UtcNow:yyyyMMdd-HHmmss}.xlsx";
             return File(file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
 
+        [Authorize(Roles="Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> QuickCreate(MemberQuickCreateVM model)

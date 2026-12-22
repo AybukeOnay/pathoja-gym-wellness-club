@@ -18,7 +18,7 @@ using PathojaPilatesProject.Services.Excel;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options=>options.Filters.Add(new PathojaPilatesProject.Filters.ListReturnFilter()));
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -44,6 +44,7 @@ builder.Services.Configure<MailSettings>(
 builder.Services.AddScoped<IMailService, SmtpMailService>();
 builder.Services.AddScoped<IMemberExcelService, MemberExcelService>();
 builder.Services.AddScoped<PathojaPilatesProject.Filters.ActiveTeacherFilter>();
+builder.Services.AddScoped<PathojaPilatesProject.Filters.MemberTeacherAccessFilter>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opt =>

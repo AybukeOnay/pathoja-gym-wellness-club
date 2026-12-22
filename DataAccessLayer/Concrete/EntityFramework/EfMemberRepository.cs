@@ -1,4 +1,4 @@
-﻿using DataAccessLayer.Abstract;
+using DataAccessLayer.Abstract;
 using DataAccessLayer.Concrete.Context;
 using DataAccessLayer.Repositories;
 using EntityLayer.Concrete;
@@ -17,7 +17,7 @@ namespace DataAccessLayer.Concrete.EntityFramework
         {
         }
 
-        private IQueryable<Member> BuildFilteredQuery(string? search,bool? active)
+        private async Task<IQueryable<Member>> BuildFilteredQuery(string? search,bool? active,DataAccessLayer.Models.MemberListFilter? filter=null)
         {
             var query = _context.Member.AsNoTracking();
 
@@ -31,13 +31,21 @@ namespace DataAccessLayer.Concrete.EntityFramework
             if (active.HasValue)
                 query = query.Where(m => m.Active == active.Value);
 
+            filter??=new();
+            var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")));
+            var packages=_context.MemberPackage.AsNoTracking().Where(p=>p.State==0&&p.UsedLessonCount<p.TotalLessonCount&&p.StartDate<=today&&(!p.EndDate.HasValue||p.EndDate>=today)&&p.MemberPackageGroup.Product.Active&&p.MemberPackageGroup.Product.Category.Active&&p.MemberPackageGroup.Branch.Active);
+            if(filter.BranchId.HasValue)packages=packages.Where(p=>p.MemberPackageGroup.BranchId==filter.BranchId);
+            if(filter.CategoryId.HasValue){var tree=await _context.Category.AsNoTracking().Select(c=>new{c.Id,c.ParentCategoryId}).ToListAsync();var ids=new HashSet<int>{filter.CategoryId.Value};bool changed;do{changed=false;foreach(var c in tree)if(c.ParentCategoryId.HasValue&&ids.Contains(c.ParentCategoryId.Value))changed|=ids.Add(c.Id);}while(changed);packages=packages.Where(p=>ids.Contains(p.MemberPackageGroup.Product.CategoryId));}
+            if(filter.PackageState=="none")query=query.Where(m=>!packages.Any(p=>p.MemberId==m.Id));
+            else if(filter.PackageState=="low")query=query.Where(m=>packages.Any(p=>p.MemberId==m.Id&&p.TotalLessonCount-p.UsedLessonCount<=2));
+            else if(filter.PackageState=="active"||filter.BranchId.HasValue||filter.CategoryId.HasValue)query=query.Where(m=>packages.Any(p=>p.MemberId==m.Id));
             return query;
         }
 
-        public async Task<(List<Member> items, int totalCount, int pageNumber)> GetPageAsync(string? search, bool? active, int pageNumber, int pageSize)
+        public async Task<(List<Member> items, int totalCount, int pageNumber)> GetPageAsync(string? search, bool? active, int pageNumber, int pageSize,DataAccessLayer.Models.MemberListFilter? filter=null)
         {
             pageSize = Math.Clamp(pageSize, 1, 100);
-            var query = BuildFilteredQuery(search, active);
+            var query = await BuildFilteredQuery(search, active,filter);
             var totalCount = await query.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
             pageNumber = Math.Clamp(pageNumber, 1, totalPages);
@@ -53,15 +61,18 @@ namespace DataAccessLayer.Concrete.EntityFramework
 
         }
 
-        public async Task<List<Member>> GetMembersForExportAsync(string? search,bool? active)
+        public async Task<List<Member>> GetMembersForExportAsync(string? search,bool? active,DataAccessLayer.Models.MemberListFilter? filter=null)
         {
-            return await BuildFilteredQuery(search, active)
+            return await (await BuildFilteredQuery(search, active,filter))
                 .OrderBy(m => m.Name)
                 .ThenBy(m => m.LastName)
                 .ThenBy(m => m.Id)
                 .ToListAsync();
         }
 
+        public async Task<(List<DataAccessLayer.Models.MemberFilterOption> Categories,List<DataAccessLayer.Models.MemberFilterOption> Branches)> GetMemberFilterOptionsAsync()=> (
+            await _context.Category.AsNoTracking().Where(c=>c.Active).Select(c=>new DataAccessLayer.Models.MemberFilterOption(c.Id,c.Category_L.Where(l=>l.Language.Code=="TR").Select(l=>l.Name).FirstOrDefault()??"Kategori")).ToListAsync(),
+            await _context.Branch.AsNoTracking().Where(b=>b.Active).OrderBy(b=>b.Name).Select(b=>new DataAccessLayer.Models.MemberFilterOption(b.Id,b.Name)).ToListAsync());
         public async Task<List<MemberPackage>> GetPackageBalancesAsync(List<int> memberIds)
         {
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")));
@@ -99,3 +110,4 @@ namespace DataAccessLayer.Concrete.EntityFramework
         }
     }
 }
+

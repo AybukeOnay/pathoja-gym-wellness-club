@@ -13,10 +13,9 @@
     <select name="Lesson.AttendedPackageIds" id="lesson-attended-packages" multiple data-attended-packages data-lesson-select>@foreach(var option in Model.MemberPackages){<option value="@option.Id" selected="@attended.Contains(option.Id)">@option.Text</option>}</select>
     @Html.ValidationMessage("Lesson.AttendedPackageIds",null,new{@class="lesson-error"})
 </div>
-<div class="lesson-field" data-absent-field><label for="lesson-absent-packages">Katılmadı; iptalsiz paketinden hak düşülsün</label>
+<div class="lesson-field" data-absent-field><label for="lesson-absent-packages">Katılmayan; paketinden hak düşülecek üyeler</label>
     <select name="Lesson.AbsentPackageIds" id="lesson-absent-packages" multiple data-absent-packages data-lesson-select>@foreach(var option in Model.MemberPackages){<option value="@option.Id" selected="@absent.Contains(option.Id)">@option.Text</option>}</select>
     @Html.ValidationMessage("Lesson.AbsentPackageIds",null,new{@class="lesson-error"})
 </div>
-<div class="lesson-field" data-absence-reason-field><label for="lesson-exception-reason">Katılmayan üyeden hak düşme açıklaması <span>*</span></label><textarea name="Lesson.ExceptionReason" id="lesson-exception-reason" maxlength="500" rows="3">@ViewData["ExceptionReason"]</textarea>@Html.ValidationMessage("Lesson.ExceptionReason",null,new{@class="lesson-error"})</div>
 <p class="lesson-info" data-charge-preview role="status" aria-live="polite"></p>
 <script type="application/json" data-lesson-package-options>@Html.Raw(metadata)</script>

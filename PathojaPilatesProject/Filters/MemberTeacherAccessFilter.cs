@@ -1,0 +1,2 @@
+using Microsoft.AspNetCore.Mvc.Filters;namespace PathojaPilatesProject.Filters;
+public class MemberTeacherAccessFilter:IAsyncActionFilter{private readonly ActiveTeacherFilter filter;public MemberTeacherAccessFilter(ActiveTeacherFilter filter)=>this.filter=filter;public async Task OnActionExecutionAsync(ActionExecutingContext context,ActionExecutionDelegate next){if(context.HttpContext.User.IsInRole("Admin")){await next();return;}await filter.OnActionExecutionAsync(context,next);}}

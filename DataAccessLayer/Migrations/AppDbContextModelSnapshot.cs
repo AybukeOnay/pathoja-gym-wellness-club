@@ -1987,6 +1987,13 @@ namespace DataAccessLayer.Migrations
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
 
+                    b.Property<decimal?>("FixedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("FixedCurrencyId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal?>("ReferralPercentage")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
@@ -2007,6 +2014,8 @@ namespace DataAccessLayer.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
+                    b.HasIndex("FixedCurrencyId");
+
                     b.HasIndex("RequestId")
                         .IsUnique();
 
@@ -2016,6 +2025,8 @@ namespace DataAccessLayer.Migrations
                     b.ToTable("TeacherEarningAgreement", t =>
                         {
                             t.HasCheckConstraint("CK_TeacherAgreement_Dates", "\"EndDate\" IS NULL OR \"EndDate\">\"StartDate\"");
+
+                            t.HasCheckConstraint("CK_TeacherAgreement_FixedAmount", "(\"FixedAmount\" IS NULL AND \"FixedCurrencyId\" IS NULL) OR (\"UseFixedRate\" AND \"FixedAmount\" IS NOT NULL AND \"FixedAmount\" >= 0 AND \"FixedCurrencyId\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_TeacherAgreement_Percentage", "\"ReferralPercentage\" IS NULL OR \"ReferralPercentage\" BETWEEN 0 AND 100");
                         });
@@ -2981,6 +2992,11 @@ namespace DataAccessLayer.Migrations
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("EntityLayer.Concrete.Currency", "FixedCurrency")
+                        .WithMany()
+                        .HasForeignKey("FixedCurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("EntityLayer.Concrete.Teacher", "Teacher")
                         .WithMany()
                         .HasForeignKey("TeacherId")
@@ -2988,6 +3004,8 @@ namespace DataAccessLayer.Migrations
                         .IsRequired();
 
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("FixedCurrency");
 
                     b.Navigation("Teacher");
                 });

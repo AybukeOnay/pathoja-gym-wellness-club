@@ -134,8 +134,7 @@ public class LessonPackageWorkflow
         var source=await _db.MemberPackageGroup.AsNoTracking().Include(s=>s.Product).SingleOrDefaultAsync(s=>s.Id==lesson.PackageSnapshotId);
         if(source==null || !await Assignments(lesson.TeacherId).AnyAsync(a=>a.Id==lesson.CategoryBranchId && a.BranchId==source.BranchId && a.CategoryId==source.Product.CategoryId))throw new InvalidOperationException("Paket seçilen şube/branşa ait değil veya eğitmen bu branşta görevli değil.");
         if(attendedPackageIds.Count>source.ParticipantCount || absent.Count>source.ParticipantCount || source.ParticipantCount==1 && absent.Count>0)throw new InvalidOperationException("Katılan kişi sayısı paket kapasitesini aşamaz. PT dersine katılmayan üye eklenemez.");
-        if(attendedPackageIds.Count+absent.Count<source.ParticipantCount)throw new InvalidOperationException("Katılanlar ve hakkı düşülecek gelmeyenler paket kişi sayısını tamamlamalıdır.");
-        if(absent.Count>0 && (source.IsCancellable || string.IsNullOrWhiteSpace(lesson.ExceptionReason) || lesson.ExceptionReason.Trim().Length<5))throw new InvalidOperationException("Katılmayan kişiden yalnızca iptalsiz pakette hak düşülebilir. En az 5 karakterlik açıklama giriniz.");
+        if(absent.Count>0 && source.IsCancellable && source.ParticipantCount<3)throw new InvalidOperationException("İptalli düet paketinde katılmayan üyeden hak düşülemez.");
         var pool=(await EligiblePackagesAsync(lesson.TeacherId,creditedLessonId)).Where(p=>SameTerms(p.MemberPackageGroup,source)).ToDictionary(p=>p.Id);
         var charged=attendedPackageIds.Concat(absent).ToList();
         if(charged.Any(id=>!pool.ContainsKey(id)) || charged.Select(id=>pool[id].MemberId).Distinct().Count()!=charged.Count)throw new InvalidOperationException("Farklı üyelerin uyumlu ve kalan ders hakkı bulunan paketlerini seçiniz.");

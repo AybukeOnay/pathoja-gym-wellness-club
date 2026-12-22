@@ -5,6 +5,7 @@ namespace PathojaPilatesProject.Models.Admin.MemberPackage
 {
     public class MemberPackageListVM
     {
+        public List<DataAccessLayer.Models.MemberPackageVariantOption> Variants {get;set;}=new();
         public Dictionary<string,decimal> Balances {get;set;}=new();
         public int? GroupId {get;set;}public List<string> Categories {get;set;}=new();public DataAccessLayer.Models.MemberPackageSalesFilter Filter {get;set;}=new();
         public int? BranchId { get; set; }

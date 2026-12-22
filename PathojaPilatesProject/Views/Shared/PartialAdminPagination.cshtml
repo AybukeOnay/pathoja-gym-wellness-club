@@ -13,13 +13,14 @@
             values[filter.Key] = filter.Value;
         }
 
+        foreach(var pair in Context.Request.Query){if(!values.ContainsKey(pair.Key)&&pair.Key!="ListReturnUrl")values[pair.Key]=pair.Value.ToString();}
         values["page"] = number;
 
         return Url.Action(Model.Action, Model.Controller, values) ?? "#";
     }
 }
 
-<div class="admin-list-bottom">
+<div class="admin-list-bottom" data-list-context data-list-page="@Model.PageNumber">
     <p>
         Toplam @Model.TotalCount @Model.ItemLabel
         · @Model.FirstItem–@Model.LastItem gösteriliyor

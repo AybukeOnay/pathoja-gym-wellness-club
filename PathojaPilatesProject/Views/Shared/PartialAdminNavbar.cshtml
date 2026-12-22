@@ -67,6 +67,7 @@
                 }
                 @if (User.IsInRole("Teacher"))
                 {
+                    <li class="@(isMemberPage?"active":null)"><a asp-controller="Member" asp-action="Index"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="nav-label">Üyeler</span></a></li>
                     <li class="@(currentController == "TeacherLesson" ? "active" : null)">
                         <a asp-controller="TeacherLesson" asp-action="Index" aria-current="@(currentController == "TeacherLesson" ? "page" : null)">
                             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>

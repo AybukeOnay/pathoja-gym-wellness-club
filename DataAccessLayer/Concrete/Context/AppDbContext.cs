@@ -364,6 +364,9 @@ namespace DataAccessLayer.Concrete.Context
             modelBuilder.Entity<TeacherEarningAgreement>().HasOne(a=>a.CreatedByUser).WithMany().HasForeignKey(a=>a.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<TeacherEarningAgreement>().HasIndex(a=>a.RequestId).IsUnique();
             modelBuilder.Entity<TeacherEarningAgreement>().HasIndex(a=>new{a.TeacherId,a.StartDate}).IsUnique();
+            modelBuilder.Entity<TeacherEarningAgreement>().Property(a=>a.FixedAmount).HasPrecision(18,2);
+            modelBuilder.Entity<TeacherEarningAgreement>().HasOne(a=>a.FixedCurrency).WithMany().HasForeignKey(a=>a.FixedCurrencyId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TeacherEarningAgreement>().ToTable(t=>t.HasCheckConstraint("CK_TeacherAgreement_FixedAmount","(\"FixedAmount\" IS NULL AND \"FixedCurrencyId\" IS NULL) OR (\"UseFixedRate\" AND \"FixedAmount\" IS NOT NULL AND \"FixedAmount\" >= 0 AND \"FixedCurrencyId\" IS NOT NULL)"));
             modelBuilder.Entity<TeacherEarningAgreement>().Property(a=>a.ReferralPercentage).HasPrecision(5,2);
             modelBuilder.Entity<TeacherEarningAgreement>().ToTable(t=>{t.HasCheckConstraint("CK_TeacherAgreement_Percentage","\"ReferralPercentage\" IS NULL OR \"ReferralPercentage\" BETWEEN 0 AND 100");t.HasCheckConstraint("CK_TeacherAgreement_Dates","\"EndDate\" IS NULL OR \"EndDate\">\"StartDate\"");});
             modelBuilder.Entity<LessonEarningBatch>().HasOne(b=>b.LessonSession).WithMany().HasForeignKey(b=>b.LessonSessionId).OnDelete(DeleteBehavior.Restrict);

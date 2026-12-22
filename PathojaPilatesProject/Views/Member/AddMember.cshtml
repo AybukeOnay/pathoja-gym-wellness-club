@@ -11,8 +11,7 @@
 
 <section class="member-form-page">
     <header class="member-form-heading">
-        <h1>Yeni Üye</h1>
-        <p>Yeni üye bilgilerini kaydedin.</p>
+        <a asp-action="Index" class="member-create-back" aria-label="Üyelere dön"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a><h1>Üye Ekleme Sayfası</h1>
     </header>
 
     <form asp-controller="Member" asp-action="AddMember" method="post" class="member-form" asp-antiforgery="true" novalidate>
@@ -21,12 +20,12 @@
 
         <div class="member-form-grid">
             <div class="member-form-field">
-                <label asp-for="Name">Ad *</label>
+                <label asp-for="Name">Ad <span class="required-mark">*</span></label>
                 <input asp-for="Name" autocomplete="given-name" maxlength="100"  />
                 <span asp-validation-for="Name" class="member-form-error"></span>
             </div>
             <div class="member-form-field">
-                <label asp-for="LastName">Soyad *</label>
+                <label asp-for="LastName">Soyad <span class="required-mark">*</span></label>
                 <input asp-for="LastName" autocomplete="family-name" maxlength="100"  />
                 <span asp-validation-for="LastName" class="member-form-error"></span>
             </div>

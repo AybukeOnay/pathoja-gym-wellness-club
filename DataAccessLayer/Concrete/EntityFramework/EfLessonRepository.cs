@@ -160,7 +160,7 @@ namespace DataAccessLayer.Concrete.EntityFramework
             // EKLENEN: ilk kayıt ve geçmişi aynı SaveChanges/transaction içinde.
             var actorId = await _context.Teacher.Where(x => x.Id == lesson.TeacherId)
                 .Select(x => x.UserId).SingleAsync();
-            await AddHistoryAsync(lesson, actorId, LessonHistoryAction.Created, null, null, ids);
+            await AddHistoryAsync(lesson, actorId, LessonHistoryAction.Created, lesson.Notes, null, ids);
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
@@ -552,4 +552,5 @@ namespace DataAccessLayer.Concrete.EntityFramework
 
     }
 }
+
 

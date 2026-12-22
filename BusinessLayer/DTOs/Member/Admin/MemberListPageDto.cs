@@ -8,6 +8,9 @@ namespace BusinessLayer.DTOs.Member.Admin
 {
     public class MemberListPageDto
     {
+        public DataAccessLayer.Models.MemberListFilter Filter {get;set;}=new();
+        public List<DataAccessLayer.Models.MemberFilterOption> Categories {get;set;}=new();
+        public List<DataAccessLayer.Models.MemberFilterOption> Branches {get;set;}=new();
         public List<MemberListDto> Items { get; set; } = new();
         public string? Search { get; set; }
         public bool? Active { get; set; }

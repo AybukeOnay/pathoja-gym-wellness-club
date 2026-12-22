@@ -437,7 +437,7 @@ namespace BusinessLayer.Concrete
                         ActorName = item.ActorName,
                         PerformedAt = item.PerformedAt,
                         Revision = item.Revision,
-                        Reason = item.Reason,
+                        Reason = item.Reason ?? (item.Action==LessonHistoryAction.Created?after.GetValueOrDefault("Ders notu"):null),
                         Action = item.Action switch
                         {
                             LessonHistoryAction.Created => "Ders oluşturuldu",
@@ -472,5 +472,6 @@ namespace BusinessLayer.Concrete
 
     }
 }
+
 
 
